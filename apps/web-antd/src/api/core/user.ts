@@ -1,0 +1,41 @@
+import type { UserInfo } from '@vben/types';
+
+import { requestClient, baseClient } from '#/api/request';
+
+/**
+ * 发送验证码
+ */
+export async function sendCode(data: any) {
+  return baseClient.post('/mail/send', data);
+}
+/**
+ * 注册
+ */
+export async function register(data: any) {
+  return requestClient.post('/user/register', data);
+}
+
+/**
+ * 获取用户信息
+ */
+export async function getUserInfoApi() {
+  return requestClient.get<UserInfo>('/user/info');
+}
+/**
+ * 激活
+ */
+export async function activateApi(data: any) {
+  return requestClient.post('/user/activation', data);
+}
+/**
+ * 绑定子账号
+ */
+export async function bindSubAccountApi(data: any) {
+  return requestClient.post('/user/sub_account', data);
+}
+/**
+ * 解绑子账号
+ */
+export async function unbindSubAccountApi(id: number) {
+  return requestClient.delete(`/user/sub_account/${id}`);
+}

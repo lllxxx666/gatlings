@@ -1,0 +1,34 @@
+{
+  "intercontinental": {
+    "title": "Intercontinental",
+    "America": "America",
+    "Asia": "Asia",
+    "Europe": "Europe"
+  },
+  "americaArea": {
+    "title": "America Area",
+    "Brazil": "Brazil",
+    "Mexico": "Mexico",
+    "UnitedStates": "United States"
+  },
+  "asiaArea": {
+    "title": "Asia Area",
+    "CrossBorder": "Cross Border",
+    "Indonesia": "Indonesia",
+    "Japan": "Japan",
+    "Malaysia": "Malaysia",
+    "Philippines": "Philippines",
+    "Singapore": "Singapore",
+    "Thailand": "Thailand",
+    "Vietnam": "Vietnam"
+  },
+  "europeArea": {
+    "title": "Europe Area",
+    "Spain": "Spain",
+    "Germany": "Germany",
+    "France": "France",
+    "UnitedKingdom": "United Kingdom",
+    "Ireland": "Ireland",
+    "Italy": "Italy"
+  }
+}

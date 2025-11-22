@@ -1,0 +1,34 @@
+{
+  "intercontinental": {
+    "title": "洲际",
+    "America": "美洲",
+    "Asia": "亚洲",
+    "Europe": "欧洲"
+  },
+  "americaArea": {
+    "title": "美洲地区",
+    "Brazil": "巴西",
+    "Mexico": "墨西哥",
+    "UnitedStates": "美国"
+  },
+  "asiaArea": {
+    "title": "亚洲地区",
+    "CrossBorder": "跨境",
+    "Indonesia": "印度尼西亚",
+    "Japan": "日本",
+    "Malaysia": "马来西亚",
+    "Philippines": "菲律宾",
+    "Singapore": "新加坡",
+    "Thailand": "泰国",
+    "Vietnam": "越南"
+  },
+  "europeArea": {
+    "title": "欧洲地区",
+    "Spain": "西班牙",
+    "Germany": "德国",
+    "France": "法国",
+    "UnitedKingdom": "英国",
+    "Ireland": "爱尔兰",
+    "Italy": "意大利"
+  }
+}

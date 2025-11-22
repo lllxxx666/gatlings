@@ -1,0 +1,13 @@
+{
+  "Gender": {
+    "All": "所有",
+    "Male": "男性",
+    "Female": "女性"
+  },
+  "SampleFulfillmentRate": {
+    "All": "所有",
+    "Qualified": "合格",
+    "Good": "良好",
+    "Excellent": "优秀"
+  }
+}
