@@ -150,11 +150,12 @@ class PluginMessage {
           cancel();
         }
       } else {
+        isDev &&
+          console.error('[PluginMessage] 插件通信错误:', responseData.error);
         if (errorHandler) {
           errorHandler(responseData.error);
         } else {
-          isDev &&
-            console.error('[PluginMessage] 插件通信错误:', responseData.error);
+
           const errorEvent = new CustomEvent('pluginMessageError', {
             detail: responseData.error,
           });
