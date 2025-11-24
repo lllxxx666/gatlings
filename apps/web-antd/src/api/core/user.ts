@@ -1,6 +1,7 @@
 import type { UserInfo } from '@vben/types';
 
 import { requestClient, baseClient } from '#/api/request';
+import { md5EncryptPassword } from '#/utils/crypto';
 
 /**
  * 发送验证码
@@ -12,6 +13,7 @@ export async function sendCode(data: any) {
  * 注册
  */
 export async function register(data: any) {
+  data.password = md5EncryptPassword(data.password);
   return requestClient.post('/user/register', data);
 }
 
