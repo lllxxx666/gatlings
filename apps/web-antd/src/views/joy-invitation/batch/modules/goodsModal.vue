@@ -49,6 +49,18 @@ const [Table, tableApi] = useVbenVxeGrid({
         field: 'product_id',
       },
       {
+        title: '价格',
+        field: 'price',
+        slots: {
+          default: 'price_info'
+        },
+      },
+      {
+        title: '价格',
+        field: 'sale_price',
+        visible: false,
+      },
+      {
         title: '库存量',
         // field: 'total_available_stock',
         field: 'stock', // || 'stock_info.spu_stock',
@@ -70,18 +82,11 @@ const [Table, tableApi] = useVbenVxeGrid({
           name: 'CellTag',
           options: [
             { color: 'success', label: '符合条件', value: 1 },
+            { color: 'error', label: '不可用', value: 3 },
             { color: 'error', label: '不可用', value: 6 },
           ],
         },
       },
-      // {
-      //   title: '价格',
-      //   field: 'status',
-      //   /**
-      //    *         "min_sale_price": "36.99",
-      //   "max_sale_price": "89.83",
-      //    */
-      // },
     ],
     proxyConfig:{
       ajax: {
@@ -149,6 +154,12 @@ const [Table, tableApi] = useVbenVxeGrid({
           <p class="text-sm truncate">{{row.title}}</p>
           <!-- <span class="text-xs text-gray-500">ID:{{row.product_id}}</span> -->
         </div>
+      </div>
+    </template>
+    <template #price_info="{row}">
+      <div class="flex flex-col items-center justify-start">
+        <span class="text-sm ml-1">{{row?.sale_price?.min_price_format}}</span>
+        <span class="text-xs text-gray-500 ml-1 line-through">{{row.price?.min_price_format}}</span>
       </div>
     </template>
   </Table>

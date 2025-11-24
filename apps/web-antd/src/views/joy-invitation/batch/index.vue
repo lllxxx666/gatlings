@@ -599,6 +599,12 @@ const disabledDate = (current: Dayjs) => {
               </div>
             </div>
           </template>
+          <template #price_info="{row}">
+            <div class="flex flex-col items-center justify-start">
+              <span class="text-sm ml-1">{{row?.sale_price?.min_price_format}}</span>
+              <span class="text-xs text-gray-500 ml-1 line-through">{{row.price?.min_price_format}}</span>
+            </div>
+          </template>
           <template #target_commission="{row}">
             <div class="flex flex-col items-start justify-start">
               <InputNumber v-model:value="row.target_commission"

@@ -68,6 +68,18 @@ export function useColumns<T>(
       },
     },
     {
+      title: '价格',
+      field: 'price',
+      slots: {
+        default: 'price_info',
+      },
+    },
+    {
+      title: '价格',
+      field: 'sale_price',
+      visible: false,
+    },
+    {
       field: 'target_commission', // 也可能是open_commission
       title: '佣金',
       slots: {
@@ -88,7 +100,7 @@ export function useColumns<T>(
       title: '广告佣金',
       slots: {
         header: 'header_agency_commission',
-        default: 'target_ads_commission'
+        default: 'target_ads_commission',
       },
     },
     {
