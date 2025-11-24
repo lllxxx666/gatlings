@@ -9,7 +9,7 @@ export default defineConfig(async () => {
           '/base': {
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/base/, ''),
-            // 本地环境
+            // 测试环境
             // target: 'http://192.168.110.78:8028/base',
             // 线上环境
             target: 'https://jtldev.ainop.live/base',
@@ -18,7 +18,7 @@ export default defineConfig(async () => {
           '/client': {
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/client/, ''),
-            // 本地环境
+            // 测试环境
             // target: 'http://192.168.110.78:8028/client',
             // 线上环境
             target: 'https://jtldev.ainop.live/client',
