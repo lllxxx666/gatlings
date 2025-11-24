@@ -5,15 +5,38 @@ import type { Recordable } from '@vben/types';
 import { computed, h, ref } from 'vue';
 
 import { AuthenticationRegister, z } from '@vben/common-ui';
+
+import AgreementModal from '#/components/AgreementModal/index.vue';
+
 import { $t } from '@vben/locales';
 import { message } from 'ant-design-vue';
 import { PLATFORM_OPTIONS } from './constant';
 import { sendCode, register } from '#/api/core/user';
 import { useThrottleFn } from '@vueuse/core'
+import { useModal } from '#/adapter/modal';
 
 defineOptions({ name: 'Register' });
 
 const loading = ref(false);
+
+const [Modal, modalApi] = useModal({
+  connectedComponent: AgreementModal,
+});
+
+const openUserAgreement = ()=>{
+  modalApi.setState({
+    title: $t('authentication.userAgreement'),
+  }).setData({
+    type: 'User',
+  }).open()
+}
+const openPrivacyAgreement = ()=>{
+  modalApi.setState({
+    title: $t('authentication.privacyPolicy'),
+  }).setData({
+    type: 'Privacy',
+  }).open()
+}
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
@@ -119,8 +142,33 @@ const formSchema = computed((): VbenFormSchema[] => {
               {
                 class: 'vben-link ml-1 ',
                 href: '',
+                onClick: (e) => {
+                  e.preventDefault();
+                  openUserAgreement();
+                  return true;
+                }
               },
-              `${$t('authentication.privacyPolicy')} & ${$t('authentication.terms')}`,
+              `${$t('authentication.privacyPolicy')}`,
+            ),
+            h(
+              'span',
+              {
+                class: 'mx-1',
+              },
+              '&',
+            ),
+            h(
+              'a',
+              {
+                class: 'vben-link ml-1 ',
+                href: '',
+                onClick: (e) => {
+                  e.preventDefault();
+                  openPrivacyAgreement();
+                  return true;
+                }
+              },
+              `${$t('authentication.userAgreement')}`,
             ),
           ]),
       }),
@@ -149,9 +197,12 @@ const handleSubmit = useThrottleFn(async (value: Recordable<any>)=> {
 </script>
 
 <template>
-  <AuthenticationRegister
-    :form-schema="formSchema"
-    :loading="loading"
-    @submit="handleSubmit"
-  />
+  <div>
+    <AuthenticationRegister
+      :form-schema="formSchema"
+      :loading="loading"
+      @submit="handleSubmit"
+    />
+    <Modal />
+  </div>
 </template>

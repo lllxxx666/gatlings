@@ -81,14 +81,14 @@ const handleSubmit = (params: any) => {
 
 const openUserAgreement = ()=>{
   modalApi.setState({
-    title: '用户协议',
+    title: $t('authentication.userAgreement'),
   }).setData({
     type: 'User',
   }).open()
 }
 const openPrivacyAgreement = ()=>{
   modalApi.setState({
-    title: '隐私协议',
+    title: $t('authentication.privacyPolicy'),
   }).setData({
     type: 'Privacy',
   }).open()
@@ -100,6 +100,8 @@ const openPrivacyAgreement = ()=>{
     subTitle="欢迎使用达人加特林"
     :form-schema="formSchema"
     :showThirdPartyLogin="false"
+    :showQrcodeLogin="false"
+    :showCodeLogin="false"
     :loading="authStore.loginLoading"
     @submit="handleSubmit"
   >
