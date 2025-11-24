@@ -114,7 +114,7 @@ class TargetInvitation extends PluginMessage {
     this.send();
     const cancel = this.receiveInformation(
       (data) => {
-        if (data.text === '已完成所有邀约') {
+        if (!data.work_status) {
           window.dispatchEvent(TargetInvitation.endUpdataRecord(data));
           cancel();
         } else window.dispatchEvent(this.updataRecord(data));
