@@ -202,6 +202,16 @@ const handleActionParams = async() => {
     return;
   }
 
+  // @ts-ignore
+  const { formApi } = opFormRef.value;
+  const send_message = await formApi.getValues();
+
+  if(!send_message.need_send_num) {
+    message.warn('请先填写执行条数');
+    return
+  }
+
+
   const product_list= goods.map((item) => {
     if (item.target_ads_commission) {
       return {
@@ -237,10 +247,6 @@ const handleActionParams = async() => {
   };
 
 
-  // @ts-ignore
-  const { formApi } = opFormRef.value;
-  const send_message = await formApi.getValues();
-
   let filterParams;
   if (is_benchmark_shop.value) {
     filterParams ={};
@@ -266,6 +272,7 @@ const handleNextStep = async() => {
   try {
     // TODO: 脚本接入√
     const templateData = await handleActionParams();
+    if (!templateData) return;
 
     await saveTemplate(templateData); // 快速存为邀约模板
 

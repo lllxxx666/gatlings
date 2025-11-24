@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
-import { $t } from '#/locales'; // 未来进行国际化
+// import { $t } from '#/locales'; // 未来进行国际化
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -39,10 +39,11 @@ export function useFormSchema(): VbenFormSchema[] {
       suffix: () => '天',
     },
     {
-      component: 'Input',
+      component: 'InputNumber',
       fieldName: 'need_send_num',
       componentProps: {
         type: 'number',
+        min: 1,
       },
       label: '执行条数',
       suffix: () => '条',
