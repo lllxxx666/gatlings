@@ -17,6 +17,7 @@ export const overridesPreferences = defineOverridesPreferences({
   },
   logo: {
     enable: true,
+    source: 'https://bronzeware.cn/logo.png',
   },
   copyright: {
     companyName: '一北传媒',
