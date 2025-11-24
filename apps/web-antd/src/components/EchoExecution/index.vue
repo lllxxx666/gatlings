@@ -87,6 +87,10 @@ const handleUpdateInvitationRecord = (event: CustomEvent) => {
     tableApi.reload();
     console.log('收到邀请记录更新:', content);
     // if() 如果走向失败/成功，则返回成功/失败状态
+    if(!content.work_status) {
+      // 这里代表的是非常正常结束任务执行
+      emit('onError', event.detail);
+    }
   }
 };
 
