@@ -2,6 +2,7 @@ import type { ErrorHandler, PluginMessageOptions } from '../types';
 import PluginMessage from '../index';
 import { isDev } from '@vben/utils';
 import SingletonFactory from './SingletonFactory';
+import dayjs from 'dayjs';
 
 const eventTypes: string[] = ['sendMessage', 'stopTargetInbox'];
 
@@ -20,9 +21,10 @@ class TargetInbox extends PluginMessage {
       },
     });
   };
-  private static readonly endUpdataRecord = (status?: string) => {
+  private static readonly endUpdataRecord = (content: any, status?: string) => {
     return new CustomEvent('update-inbox-record', {
       detail: {
+        content,
         isEnd: true,
         status: status ?? 'success',
       },
@@ -45,10 +47,7 @@ class TargetInbox extends PluginMessage {
    * @param errorHandler
    * @returns
    */
-  receiveInformation(
-    callback: ReceiveCallback,
-    errorHandler: ErrorHandler,
-  ) {
+  receiveInformation(callback: ReceiveCallback, errorHandler: ErrorHandler) {
     return this.receive(
       (eventType, response) => {
         if (eventType !== `${this._eventType}Response`) return;
@@ -110,12 +109,20 @@ class TargetInbox extends PluginMessage {
     const cancel = this.receiveInformation(
       (data) => {
         if (data.text === '已完成所有邀约') {
-          window.dispatchEvent(TargetInbox.endUpdataRecord());
+          window.dispatchEvent(TargetInbox.endUpdataRecord(data));
           cancel();
         } else window.dispatchEvent(this.updataRecord(data));
       },
-      (_error) => {
-        window.dispatchEvent(TargetInbox.endUpdataRecord());
+      (error) => {
+        window.dispatchEvent(
+          TargetInbox.endUpdataRecord(
+            {
+              content: error,
+              time: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+            },
+            'error',
+          ),
+        );
         cancel();
       },
     );
@@ -129,7 +136,10 @@ class TargetInbox extends PluginMessage {
     const cancel = stopPm.receive(
       (eventType, _response) => {
         if (eventType !== `${_eventType}Response`) return;
-        window.dispatchEvent(TargetInbox.endUpdataRecord());
+        window.dispatchEvent(TargetInbox.endUpdataRecord({
+          content: '已手动停止邀约',
+          time: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+        }));
         // 处理消息
         callback(_response);
         cancel();

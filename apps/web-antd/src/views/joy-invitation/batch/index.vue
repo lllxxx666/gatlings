@@ -7,7 +7,8 @@ import { Button, Checkbox,  Divider, DatePicker, Form, FormItem, message, Modal,
   InputNumber} from 'ant-design-vue';
 import { CollapsePanel } from '#/components/Collapse/index';
 import StatusCard from '#/components/StatusCard/index.vue';
-import FilterJoy from '#/components/FilterJoy/index.vue';
+import OpForm from '#/components/business/OpForm/index.vue';
+import FilterJoy from '#/components/business/FilterJoy/index.vue';
 import ExecuteModal from '#/components/ExecuteModal/index.vue';
 import { useVbenForm } from '#/adapter/form';
 import { reactive, ref } from 'vue';
@@ -27,6 +28,7 @@ import TargetInvitation from '#/api/PluginMessage/modules/invitation';
 
 const [DefinePanelTemplate, ReusePanelTemplate] = createReusableTemplate();
 const filterJoyRef = ref<InstanceType<typeof FilterJoy> | null>(null);
+const opFormRef = ref<InstanceType<typeof OpForm> | null>(null);
 
 const accessStore = useAccessStore();
 
@@ -60,7 +62,8 @@ const [BaseForm, _baseFormApi] = useVbenForm({
   schema: useBaseFormSchema(onTemplateChange),
   showDefaultActions: false,
 });
-const [BaseForm0, baseFormApi] = useVbenForm({
+const is_benchmark_shop= ref(false);
+const [BaseForm0, _baseFormApi0] = useVbenForm({
   commonConfig: {
     colon:true,
   },
@@ -79,6 +82,9 @@ const [BaseForm0, baseFormApi] = useVbenForm({
             value: false,
           },
         ],
+        onChange: ({target}: any) => {
+          is_benchmark_shop.value = target.value;
+        },
       },
       defaultValue: false,
       fieldName: 'is_benchmark_shop',
@@ -229,21 +235,30 @@ const handleActionParams = async() => {
     message: formState.message,
     delivery_requirements: {content_option: formState.content_option},
   };
-  const { is_benchmark_shop } = await baseFormApi.getValues();
+
 
   // @ts-ignore
-  const { formApi, filterFormApi } = filterJoyRef.value;
+  const { formApi } = opFormRef.value;
   const send_message = await formApi.getValues();
-  const filter_params = await filterFormApi.getValues();
+
+  let filterParams;
+  if (is_benchmark_shop.value) {
+    filterParams ={};
+  }
+  else {
+      // @ts-ignore
+    const { getFilterData } = filterJoyRef.value;
+    filterParams = await getFilterData();
+  }
   return {
     invitation_group: {
       ...formData,
       product_list: product_list,
       free_sample_rule
     },
-    search_creator: {filter_params, pagination: {"page": 0, "size": 12}, algorithm: 1},
+    search_creator: {filter_params:filterParams, pagination: {"page": 0, "size": 12}, algorithm: 1},
     send_message,
-    is_benchmark_shop,
+    is_benchmark_shop: is_benchmark_shop.value,
   }
 }
 
@@ -300,13 +315,12 @@ const [GoodsModal, goodsModalApi] = useVbenModal({
   title: '添加商品',
   connectedComponent: InGoodsModal,
   onOpenChange(isOpen) {
-
-    console.log('isOpen', isOpen);
     if(!isOpen) {
       // todo: 数据是需要过滤的，不然会导致重复添加
       const data =  goodsModalApi.getData() as any[];
-      console.log('data', data);
       !isEmpty(data) && (data as any[]).forEach(item => {
+        // 默认佣金率
+        item.target_commission=1;
         goodTableApi.grid.insertAt(item,-1)
       })
       goodTableApi.grid.getUpdateRecords();
@@ -641,8 +655,14 @@ const disabledDate = (current: Dayjs) => {
         </div>
       </CollapsePanel>
       <ReusePanelTemplate :index="4" :title="'操作配置'">
-        <FilterJoy ref="filterJoyRef"/>
+        <OpForm ref="opFormRef"/>
       </ReusePanelTemplate>
+
+      <template v-if="!is_benchmark_shop">
+        <ReusePanelTemplate :index="5" :title="'选择发送的达人'">
+          <FilterJoy ref="filterJoyRef"/>
+        </ReusePanelTemplate>
+      </template>
     </div>
     <template #footer>
     <div class="ops-panel px-8">

@@ -2,6 +2,7 @@ import type { ErrorHandler, PluginMessageOptions } from '../types';
 import PluginMessage from '../index';
 import { isDev } from '@vben/utils';
 import SingletonFactory from './SingletonFactory';
+import dayjs from 'dayjs';
 
 const eventTypes: string[]
   = ['targetInvitation', 'stopTargetInvitation'];
@@ -21,10 +22,11 @@ class TargetInvitation extends PluginMessage {
       },
     });
   };
-  private static readonly endUpdataRecord = (status?: string) => {
+  private static readonly endUpdataRecord = (content: any, status?: string) => {
     return new CustomEvent('update-invitation-record', {
       detail: {
         isEnd: true,
+        content,
         status: status ?? 'success',
       },
     });
@@ -113,12 +115,19 @@ class TargetInvitation extends PluginMessage {
     const cancel = this.receiveInformation(
       (data) => {
         if (data.text === '已完成所有邀约') {
-          window.dispatchEvent(TargetInvitation.endUpdataRecord());
+          window.dispatchEvent(TargetInvitation.endUpdataRecord(data));
           cancel();
         } else window.dispatchEvent(this.updataRecord(data));
       },
-      (_error) => {
-        window.dispatchEvent(TargetInvitation.endUpdataRecord());
+      (error) => {
+        window.dispatchEvent(TargetInvitation.endUpdataRecord(
+          {
+            content: error,
+            time: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+          },
+          'error',
+          ),
+        );
         cancel();
       },
     );
@@ -132,7 +141,12 @@ class TargetInvitation extends PluginMessage {
     const cancel = stopPm.receive(
       (eventType, _response) => {
         if (eventType !== `${_eventType}Response`) return;
-        window.dispatchEvent(TargetInvitation.endUpdataRecord());
+        window.dispatchEvent(
+          TargetInvitation.endUpdataRecord({
+            content: '已手动停止邀约',
+            time: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+          }),
+        );
         // 处理消息
         callback(_response);
         cancel();

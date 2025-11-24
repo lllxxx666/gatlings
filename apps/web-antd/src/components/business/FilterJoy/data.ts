@@ -50,12 +50,12 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '执行条数',
       suffix: () => '条',
     },
-    {
-      component: 'Input',
-      fieldName: 'filter_params',
-      label: '选择达人',
-      labelClass: 'h-full items-start pt-1',
-    },
+    // {
+    //   component: 'Input',
+    //   fieldName: 'filter_params',
+    //   label: '选择达人',
+    //   labelClass: 'h-full items-start pt-1',
+    // },
   ];
 }
 // is_fast_growing 快速成长 布尔

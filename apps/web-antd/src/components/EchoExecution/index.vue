@@ -2,7 +2,7 @@
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
-const emit = defineEmits(['endUpdateRecord', 'updateRecord']);
+const emit = defineEmits(['endUpdateRecord', 'updateRecord', 'onError']);
 
 interface ExecRecord {
   text: string;
@@ -67,15 +67,19 @@ const removeListener = () => {
   }
 }
 const handleUpdateInvitationRecord = (event: CustomEvent) => {
-  const { content, isEnd } = event.detail;
+  const { content, isEnd, status } = event.detail;
 
+  if (status === 'error') {
+    emit('onError', event.detail);
+    return;
+  }
   if (isEnd) {
+    // 添加最后一条消息
+    records.value.unshift(content);
     // 处理结束事件
     emit('endUpdateRecord', true);
     // 移除事件监听器
     removeListener();
-    // 添加最后一条消息
-    records.value.unshift(content);
     console.log('邀请记录更新已完成');
   } else {
     // 处理内容更新

@@ -4,7 +4,8 @@ import { SvgBatchIcon  } from '@vben/icons';
 import { Button, Checkbox, message, Input, notification, Select, Space, Upload } from 'ant-design-vue';
 import { CollapsePanel } from '#/components/Collapse/index';
 import StatusCard from '#/components/StatusCard/index.vue';
-import FilterJoy from '#/components/FilterJoy/index.vue';
+import OpForm from '#/components/business/OpForm/index.vue';
+import FilterJoy from '#/components/business/FilterJoy/index.vue';
 import ExecuteModal from '#/components/ExecuteModal/index.vue';
 import { useVbenForm } from '#/adapter/form';
 import { ref } from 'vue';
@@ -22,6 +23,7 @@ import { useAccessStore } from '@vben/stores';
 // const data = await tkApi.getMarketplaceOption();
 const [DefinePanelTemplate, ReusePanelTemplate] = createReusableTemplate()
 const filterJoyRef = ref<InstanceType<typeof FilterJoy> | null>(null);
+const opFormRef = ref<InstanceType<typeof OpForm> | null>(null);
 
 const accessStore = useAccessStore();
 
@@ -47,15 +49,15 @@ const handlePanelChange = (isOpen: boolean) => {
 const inboxTypeOptions = [
   {
     label: '文字',
-    value: 1,
+    value: 'text',
   },
   {
     label: '图片',
-    value: 2,
+    value: 'image',
   },
   {
     label: '商品卡',
-    value: 3,
+    value: 'goods',
   },
 ];
 
@@ -98,7 +100,7 @@ const addInfo = () => {
   infoGridApi.grid.insertAt({
     id: Math.random(),
     // content: '这是第' + (data.length + 1) + '条信息', // 图片 // 商品卡
-    type: 1,
+    type: 'text',
   },-1);
 };
 
@@ -189,7 +191,8 @@ const handleFilterParams = (filter_params: any) => {
 
 const handleActionParams = async() => {
   // @ts-ignore
-  const { formApi, filterFormApi } = filterJoyRef.value;
+  const { formApi } = opFormRef.value;
+
   const templateData = infoGridApi.grid.getFullData();
 
   if (templateData.length === 0) {
@@ -197,26 +200,33 @@ const handleActionParams = async() => {
     return;
   }
   const formData = await formApi.getValues();
-  if (isEmpty(formData.count)) {
+  if (isEmpty(formData.need_send_num)) {
     message.warn('执行条数不能为空');
     return;
   }
 
-  if (formData.hasFilter && isEmpty(formData.gapDays)) {
+  if (formData.hasFilter && isEmpty(formData.filter_day)) {
     message.warn('过滤间隔不能为空');
     return;
   }
 
-  const filter_params = await filterFormApi.getValues();
-  const filterParams = handleFilterParams(filter_params);
+  let filterParams;
+  if (is_benchmark_shop.value) {
+    filterParams ={};
+  }
+  else {
+    // @ts-ignore
+    const { filterFormApi } = filterJoyRef.value;
+    const filter_params = await filterFormApi.getValues();
+    filterParams = handleFilterParams(filter_params);
+  }
 
-  const is_benchmark_shop = await baseFormApi.getValues();
 
   const send_message = {
-    need_send_num: formData.count,
-    filter_day: formData.gapDays,
+    need_send_num: formData.need_send_num,
+    filter_day: formData.filter_day,
     message_type: templateData,
-    is_benchmark_shop
+    is_benchmark_shop: is_benchmark_shop.value,
   };
 
   return {
@@ -226,7 +236,9 @@ const handleActionParams = async() => {
 };
 const handleNextStep = async() => {
 
-  const params = handleActionParams();
+  const params = await handleActionParams();
+  if (!params) return;
+
   const token = decryptAES(accessStore.accessToken);
   const mergedParams = Object.assign({}, params, {
     account_token: token
@@ -273,7 +285,8 @@ const [BaseForm, _baseFormApi] = useVbenForm({
   schema: useBaseFormSchema(),
   showDefaultActions: false,
 });
-const [BaseForm0, baseFormApi] = useVbenForm({
+const is_benchmark_shop= ref(false);
+const [BaseForm0, _baseFormApi0] = useVbenForm({
   commonConfig: {
     colon:true,
   },
@@ -292,6 +305,9 @@ const [BaseForm0, baseFormApi] = useVbenForm({
             value: false,
           },
         ],
+        onChange: ({target}: any) => {
+          is_benchmark_shop.value = target.value;
+        },
       },
       defaultValue: false,
       fieldName: 'is_benchmark_shop',
@@ -374,10 +390,10 @@ const [BaseForm0, baseFormApi] = useVbenForm({
                   />
                 </template>
                 <template #content="{row}">
-                  <template v-if="row.type === 1">
+                  <template v-if="row.type === 'text'">
                     <Input v-model:value="row.content" />
                   </template>
-                  <template v-else-if="row.type === 2">
+                  <template v-else-if="row.type === 'image'">
                       <Upload
                         name="file"
                         accept="image/*"
@@ -428,8 +444,13 @@ const [BaseForm0, baseFormApi] = useVbenForm({
         </Form>
       </CollapsePanel> -->
       <ReusePanelTemplate :index="2" :title="'设置发送模式'">
-        <FilterJoy ref="filterJoyRef" />
+        <OpForm ref="opFormRef"/>
       </ReusePanelTemplate>
+      <template v-if="!is_benchmark_shop">
+        <ReusePanelTemplate :index="3" :title="'选择发送的达人'">
+          <FilterJoy ref="filterJoyRef"/>
+        </ReusePanelTemplate>
+      </template>
     </div>
     <template #footer>
     <div class="ops-panel">
