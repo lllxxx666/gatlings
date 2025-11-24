@@ -14,7 +14,7 @@ import { useVbenVxeGrid, type OnActionClickParams } from '#/adapter/vxe-table';
 import { isEmpty } from '@vben/utils';
 import * as api from '#/api/template';
 import TargetInbox from '#/api/PluginMessage/modules/inbox';
-import { createReusableTemplate } from '@vueuse/core';
+import { createReusableTemplate, useThrottleFn } from '@vueuse/core';
 import decryptAES from '#/api/decryptAES';
 import { useAccessStore } from '@vben/stores';
 // import * as tkApi from '#/api/tk/index';
@@ -141,54 +141,6 @@ function onActionClick(e: OnActionClickParams<any>) {
   }
 }
 
-const handleFilterParams = (filter_params: any) => {
-  const _filter_params = Object.fromEntries(
-    Object.entries(filter_params).filter(([_, value]) => value !== undefined)
-  )
-  Object.entries(_filter_params).forEach(([key, value]) => {
-    switch (key) {
-      case 'gender_filter': {
-        if (value === '0') {
-          delete _filter_params[key];
-        }
-        else {
-          _filter_params[key] = {
-            gender: value,
-            percentage: 5000, // todo: 暂时写死,后续优化Slider组件
-          }
-        }
-        break;
-      }
-      case 'sample_fulfillment_rate': {
-        _filter_params[key] = value === '0' ? undefined : value;
-        break;
-      }
-      case 'video_avg_views':
-      case 'live_avg_viewers':
-      case 'video_avg_engagement':{
-        _filter_params[key] = {
-          left_bound: value,
-          right_bound: -1,
-        }
-        break;
-      }
-      case 'follower_filter': {
-        // 后续再优化吧 时间上来不及了
-        _filter_params[key] = {
-        // @ts-ignore
-          left_bound: value[0],
-        // @ts-ignore
-          right_bound: value[1] === 1000000 ? -1 : value[1],
-        }
-        break;
-      }
-    }
-  });
-  return Object.fromEntries(
-    Object.entries(_filter_params).filter(([_, value]) => value !== undefined)
-  )
-};
-
 const handleActionParams = async() => {
   // @ts-ignore
   const { formApi } = opFormRef.value;
@@ -216,9 +168,8 @@ const handleActionParams = async() => {
   }
   else {
     // @ts-ignore
-    const { filterFormApi } = filterJoyRef.value;
-    const filter_params = await filterFormApi.getValues();
-    filterParams = handleFilterParams(filter_params);
+    const { getFilterData } = filterJoyRef.value;
+    filterParams = await getFilterData();
   }
 
 
@@ -234,7 +185,7 @@ const handleActionParams = async() => {
     search_creator: {filter_params: filterParams, pagination: {"page": 0, "size": 12}, algorithm: 1},
   }
 };
-const handleNextStep = async() => {
+const handleNextStep = useThrottleFn(async() => {
 
   const params = await handleActionParams();
   if (!params) return;
@@ -260,7 +211,7 @@ const handleNextStep = async() => {
   // pm.send();
   // message.success('正在发送中...');
 
-}
+}, 1000);
 const [InboxGrid, infoGridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useColumns(onActionClick),

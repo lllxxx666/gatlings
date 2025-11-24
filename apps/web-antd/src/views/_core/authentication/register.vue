@@ -9,6 +9,7 @@ import { $t } from '@vben/locales';
 import { message } from 'ant-design-vue';
 import { PLATFORM_OPTIONS } from './constant';
 import { sendCode, register } from '#/api/core/user';
+import { useThrottleFn } from '@vueuse/core'
 
 defineOptions({ name: 'Register' });
 
@@ -130,16 +131,20 @@ const formSchema = computed((): VbenFormSchema[] => {
   ];
 });
 
-async function handleSubmit(value: Recordable<any>) {
+const handleSubmit = useThrottleFn(async (value: Recordable<any>)=> {
+  loading.value = true;
   const { agreePolicy, ...params } = value;
   try {
     const res = await register(params);
     message.success(res.msg ?? '账户注册成功');
   }
   catch (error: any) {
-    message.error(error.msg);
+    console.error(error);
   }
-}
+  finally {
+    loading.value = false;
+  }
+},1000)
 
 </script>
 

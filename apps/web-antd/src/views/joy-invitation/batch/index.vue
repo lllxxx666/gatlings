@@ -20,7 +20,7 @@ import InGoodsModal from './modules/goodsModal.vue';
 import type { Rule } from 'ant-design-vue/es/form';
 import dayjs, { Dayjs } from 'dayjs';
 import InCommissionModal from './modules/commissionModal.vue';
-import { createReusableTemplate } from '@vueuse/core';
+import { createReusableTemplate, useThrottleFn } from '@vueuse/core';
 import { useAccessStore } from '@vben/stores';
 import decryptAES from '#/api/decryptAES';
 import { isEmpty, sleep } from '@vben/utils';
@@ -268,7 +268,7 @@ const handleActionParams = async() => {
   }
 }
 
-const handleNextStep = async() => {
+const handleNextStep = useThrottleFn(async() => {
   try {
     // TODO: 脚本接入√
     const templateData = await handleActionParams();
@@ -289,7 +289,7 @@ const handleNextStep = async() => {
   } catch (error) {
     return;
   }
-}
+}, 1000);
 async function onStatusChange(
   newStatus: number,
   row: any,
