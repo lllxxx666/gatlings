@@ -53,6 +53,9 @@ const addListener = () => {
     case 'invitation':
       window.addEventListener('update-invitation-record', handleUpdateInvitationRecord as EventListener);
       break;
+    case 'inbox':
+      window.addEventListener('update-inbox-record', handleUpdateInvitationRecord as EventListener);
+      break;
     default:
       break;
   }
@@ -61,6 +64,9 @@ const removeListener = () => {
   switch (props.taskType) {
     case 'invitation':
       window.removeEventListener('update-invitation-record', handleUpdateInvitationRecord as EventListener);
+      break;
+    case 'inbox':
+      window.removeEventListener('update-inbox-record', handleUpdateInvitationRecord as EventListener);
       break;
     default:
       break;
