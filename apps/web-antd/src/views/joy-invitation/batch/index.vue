@@ -224,7 +224,11 @@ const handleActionParams = async() => {
         target_commission: item.target_commission *100,
         target_ads_commission: item.target_ads_commission *100,
       }
-    }else return {
+    }else if(isEmpty(item.target_commission)) {
+      message.warn('商品佣金率不可为空');
+      throw new Error('商品佣金率不可为空');
+    }
+    else return {
       product_id: item.product_id,
       target_commission: item.target_commission *100,
     }
@@ -390,8 +394,13 @@ const setBAdsCommission = (rest: any) => {
   data.forEach(item => {
     item.target_ads_commission = rest.target_commission;
   })
-
 }
+const checkCommission = (value: any, text: string) => {
+  if(isEmpty(value)) {
+    message.info(`${text}不可为空`)
+  }
+}
+
 const deleteAll = () => {
   goodTableApi.grid.removeInsertRow();
 }
@@ -621,6 +630,7 @@ const disabledDate = (current: Dayjs) => {
               <InputNumber v-model:value="row.target_commission"
                 :keyboard="false" :controls="false" :precision="2"
                 :min="1" :max="80" addon-after="%"
+                @blur="checkCommission(row.target_commission,'佣金率')"
                 placeholder="1.00 - 80.00" />
               <!-- 未来再做吧 -->
               <span v-if="false" class="text-xs text-gray-500 mt-2">预计佣金:&emsp;{{row.product_id}}</span>
