@@ -40,7 +40,7 @@ defineExpose({
       <div class="flex-1">
         <slot name="header"></slot>
       </div>
-      <div class="ant-collapse-expand-icon" @click="change">
+      <div class="ant-collapse-expand-icon">
         <span
           role="img"
           aria-label="right"
