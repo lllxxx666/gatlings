@@ -2,15 +2,29 @@
 import { useVbenForm } from '#/adapter/form';
 import { Page,  } from '@vben/common-ui';
 import { useModal } from '#/adapter/modal';
-import { Button, Card, message } from 'ant-design-vue';
+import { Button, Card, message, Upload } from 'ant-design-vue';
 import { aoaToSheetXlsx } from '#/components/Excel';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { ref } from 'vue';
-import * as  msgApi from '#/api/PluginMessage/message';
+import * as XLSX from 'xlsx';
+import { isEmpty } from '@vben/utils';
+import ExecuteModal from '#/components/ExecuteModal/index.vue';
+import ExecuteProgress from '#/components/ExecuteProgress/index.vue';
+import TargetCollectJoy from '#/api/PluginMessage/modules/collect-joy';
+import { useColumns } from './data';
 
-const loading = ref(false);
+const hadFile = ref(false);
+const uploadedFile = ref<File | null>();
 
-const [Form, formApi] = useVbenForm({
+const searchJoyNum = ref(0);
+const resetUploadFile = () => {
+  hadFile.value = false;
+  uploadedFile.value = null;
+};
+const [Modal, modalApi] = useModal({
+  connectedComponent: ExecuteModal,
+});
+const [Form, _formApi] = useVbenForm({
   showDefaultActions: false,
   commonConfig: {
     colon: true,
@@ -58,147 +72,91 @@ const [Form, formApi] = useVbenForm({
 });
 const [Table, tableApi] = useVbenVxeGrid({
   gridOptions: {
-    height: 400,
-    // buttons: [
-    //   {
-    //     label: '开始抓取',
-    //     onClick: handleStart,
-    //   },
-    //   {
-    //     label: '下载模板',
-    //     onClick: downloadTemplate,
-    //   },
-    //   {
-    //     label: '上传数据文件',
-    //     onClick: uploadFile,
-    //   },
-    // ],
-
-  columns: [
-    {
-      field: 'tiktok_id',
-      title: 'TikTok ID',
+    columns: useColumns(),
+    exportConfig: {},
+    toolbarConfig: {
+      custom: true,
+      export: true,
     },
-    {
-      field: 'category_list',
-      title: '产品类目',
-    },
-    {
-      field: 'gvm',
-      title: '30天GMV',
-    },
-    {
-      field: 'avg_play_30d',
-      title: '30天均播',
-    },
-    {
-      field: 'engagement_rate',
-      title: '履约率',
-    },
-    {
-      field: 'gpm',
-      title: 'GPM(单位$)',
-    },
-    {
-      field: 'followers',
-      title: '粉丝量',
-    },
-    {
-      field: 'gender_filter_1',
-      title: '男粉占比',
-    },
-    {
-      field: 'gender_filter_2',
-      title: '女粉占比',
-    },
-    {
-      field: 'follower_age_groups',
-      title: '18-24岁占比',
-    },
-    {
-      field: 'follower_age_groups_1',
-      title: '25-34岁占比',
-    },
-    {
-      field: 'follower_age_groups_2',
-      title: '35-44岁占比',
-    },
-    {
-      field: 'follower_age_groups_3',
-      title: '45-54岁占比',
-    },
-    {
-      field: 'follower_age_groups_4',
-      title: '55岁以上占比',
-    },
-    {
-      field: 'videos_GMV_ratio',
-      title: '视频GMV占比',
-    },
-    {
-      field: 'live_GMV_ratio',
-      title: '直播GMV占比',
-    },
-  ],
-  toolbarConfig: {
-    custom: true,
-    export: true,
-  },
+    proxyConfig: {
+      ajax: {
+        query: ( {page}: any) => {
+          let d = TargetCollectJoy.getDataList(page)
+          return d
+        }
+      }
+    }
   }
 });
-const [Modal, modalApi] = useModal({
-  title: '抓取中...',
-  confirmText: '完成',
-  centered: true,
-  class: 'w-2/5',
-  onConfirm() {
-    if(loading.value === false) {
-      modalApi.close();
-    }else {
-      message.info('抓取还未完成，请稍后再试');
-    }
-  },
-});
+
+
+const readSheet2Array = (sheet: XLSX.WorkSheet) => {
+  const jsonD =  XLSX.utils.sheet_to_json(sheet, { header: 1 });
+  //@ts-ignore
+  return jsonD.slice(1).map(item => item[0]);
+}
+
+const readFileData = async () => {
+  const _uploadedFile = uploadedFile.value;
+  if(!_uploadedFile) {
+    message.error('请上传数据文件');
+    return;
+  }
+  // 读取 Excel 文件
+  const data = await _uploadedFile!!.arrayBuffer();
+  const workbook = XLSX.read(data);
+  // 当前仅获取第一个工作表
+  const worksheet = workbook.Sheets[workbook.SheetNames[0]!!] as XLSX.WorkSheet;
+  const idList = readSheet2Array(worksheet);
+  return idList;
+};
 const handleStart = async () => {
+
+  // step1: 读取数据
+  const creatorsList = await readFileData();
+  if(isEmpty(creatorsList)) {
+    message.error('请检查数据文件');
+    return;
+  }
+
+  // step2: 读取配置
+  // const params = await formApi.submitForm();
+  // debugger;
+  // todo: 目前这些配置暂不支持
+
+  // step3: 抓取数据
+  let total = creatorsList!!.length;
+  searchJoyNum.value = total;
+  const pm = TargetCollectJoy(creatorsList);
   console.log('开始抓取');
-  const params = await formApi.submitForm();
-  // todo: 等待脚本对接
-    const searchData = {
-        "page_size": 20,
-        "cur_page": 1,
-        "source": 2,
-        "search_params": [
-            {
-                "key": 1,
-                "search_type": 1,
-                "value": ""
-            }
-        ]
-    }
+  pm.startTask();
+  modalApi.setData({taskType: 'collectJoy', taskStatus: 'pending'}).open();
 
-  // msgApi.getExtensionsId();
-  msgApi.send('getProductList',searchData)();
-
-  // const cancel = msgApi.receive((data) => {
-  //   console.log('收到消息', data);
-  //   if(data.type === 'getTiktokTabsResponse') {
-  //     console.log('收到tiktok tabs数据', data.data);
-  //   }
-  // });
-  // cancel();
-  modalApi.open();
+  resetUploadFile();
+};
+const handleTaskEnd = () => {
+  tableApi.reload();
+  modalApi.setData({status: 'success'}).setState({ loading: false }).close();
 };
 const downloadTemplate = () => {
   console.log('下载模板');
   aoaToSheetXlsx({
     data: [],
-    header: ['tiktok ID,', ],
+    header: ['达人昵称', ],
     filename: '模板.xlsx',
   });
 };
-const uploadFile = () => {
-  console.log('上传数据文件');
-};
+const handleBeforeUpload = (file: File) => {
+  // 只能上传表格文件
+  const isExcel = file.type === 'application/vnd.ms-excel' || file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  if (!isExcel) {
+    message.error('只能上传表格文件!');
+    return false;
+  }
+  hadFile.value = true;
+  uploadedFile.value = file;
+  return false;
+}
 </script>
 <template>
 <Page
@@ -232,15 +190,27 @@ const uploadFile = () => {
   </div>
   <div class="flex items-center gap-2">
     <Button @click="downloadTemplate">下载模板</Button>
-    <Button @click="uploadFile" type="primary">上传数据文件</Button>
+    <!-- <Button @click="uploadFile" type="primary">上传数据文件</Button> -->
+    <Upload
+      name="file" :showUploadList="false"
+      :before-upload="handleBeforeUpload">
+      <Button type="primary">上传数据文件</Button>
+    </Upload>
   </div>
-  <Button type="primary" @click="handleStart">开始抓取</Button>
+  <Button type="primary" @click="handleStart" :disabled="!hadFile">开始抓取</Button>
   <Table >
     <template #toolbar-actions>
       <span>表格仅展示最新一次抓取到的数据，请及时下载保存</span>
     </template>
   </Table>
-  <Modal />
+  <Modal >
+    <template #execute-progress>
+      <ExecuteProgress
+        :total="searchJoyNum"
+        @end-update-record="handleTaskEnd"
+      />
+    </template>
+  </Modal>
 </Page>
 </template>
 <style lang='less' scoped>

@@ -1,33 +1,45 @@
 <script lang='ts' setup>
 import { Button, message, Spin } from 'ant-design-vue';
 import { useModal } from '#/adapter/modal';
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useDebounceFn } from '@vueuse/core'
 import EchoExecution from '#/components/EchoExecution/index.vue';
 import TargetInvitation from '#/api/PluginMessage/modules/invitation';
 import TargetInbox from '#/api/PluginMessage/modules/inbox';
+import { sleep } from '@vben/utils';
 
 const taskStatus = ref('pending');
 const isLoading = ref<boolean>(false);
-const _isEnd = ref(false);
-type TaskType = 'invitation' | 'inbox';
+const _isEnd = computed(() => taskStatus.value === 'success' || taskStatus.value === 'error');
+type TaskType = 'invitation' | 'inbox'| 'collectJoy';
+
 
 const _taskType = ref<TaskType>('invitation');
+const titleObj = {
+  invitation: '邀约任务',
+  inbox: '私信任务',
+  collectJoy: '达人数据收集任务'
+}
 
 const [Modal, modalApi] = useModal({
-  title: _taskType.value  === 'invitation' ? '邀约任务' : '私信任务',
   class: 'w-2/5 relative max-h-[80vh]',
   onOpenChange(isOpen) {
     if (!isOpen) {
       taskStatus.value = 'pending';
     } else {
-      debugger;
       isLoading.value = true;
       const { taskType } = modalApi.getData();
       _taskType.value = taskType || 'invitation';
+      modalApi.setState({
+        title: titleObj[_taskType.value]
+      });
     }
   },
   onBeforeClose() {
+    const { status } = modalApi.getData();
+    sleep(500).then(() => {
+      taskStatus.value = status;
+    });
     return _isEnd.value;
   },
 })
@@ -38,13 +50,13 @@ const stopTask = useDebounceFn(() => {
       TargetInvitation.stopTask(() => {
         message.info('任务正在停止');
         isLoading.value = false;
-        _isEnd.value = true;
+        taskStatus.value = 'success';
       });
       break;
     case 'inbox':
       TargetInbox.stopTask(() => {
         message.info('任务正在停止');
-        _isEnd.value = true;
+        taskStatus.value = 'success';
       })
       break;
     default:
@@ -52,18 +64,28 @@ const stopTask = useDebounceFn(() => {
   }
 }, 500);
 
-const handleTaskEnd = () => {
-  message.error('任务执行结束');
+const handleTaskEnd = (data: any) => {
+  message.success('任务执行结束');
+  debugger;
+  if( _taskType.value === 'collectJoy') {    
+    const { creator_detail } = data;
+    modalApi.setData({
+      creator_detail
+    })
+  }
   isLoading.value = false;
-  _isEnd.value = true;
   taskStatus.value = 'success';
 };
 const handleUpdataError = () => {
   message.error('任务执行出错');
   isLoading.value = false;
-  _isEnd.value = true;
   taskStatus.value = 'error';
 };
+watch(() => taskStatus.value, (val) => {
+  if (val === 'success' || val === 'error') {
+    isLoading.value = false;
+  }
+});
 </script>
 <template>
   <Modal>
@@ -80,8 +102,16 @@ const handleUpdataError = () => {
     </template>
     <Spin :spinning="isLoading">
       <div class="px-6 py-2">
-        <EchoExecution :taskType="_taskType"  @end-update-record="handleTaskEnd"
-         @on-error="handleUpdataError" />
+        <template v-if="_taskType === 'collectJoy'">
+          <slot name="execute-progress"></slot>
+        </template>
+        <template v-else>
+          <EchoExecution 
+            :taskType="_taskType"  
+            @end-update-record="handleTaskEnd"
+            @on-error="handleUpdataError" 
+          />
+        </template>
       </div>
     </Spin>
     <template #footer>
