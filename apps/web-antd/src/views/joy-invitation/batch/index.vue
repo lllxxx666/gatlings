@@ -25,6 +25,7 @@ import { useAccessStore } from '@vben/stores';
 import decryptAES from '#/api/decryptAES';
 import { isEmpty, sleep } from '@vben/utils';
 import TargetInvitation from '#/api/PluginMessage/modules/invitation';
+// import { AreaCode } from '#/enums/phone';
 
 const [DefinePanelTemplate, ReusePanelTemplate] = createReusableTemplate();
 const filterJoyRef = ref<InstanceType<typeof FilterJoy> | null>(null);
@@ -111,14 +112,14 @@ const rules: Record<string, Rule[]> = {
   name: [
     {
       required: true,
-      message: '请输入活动名称',
+      message: '请输入邀约名称',
       trigger: ['change', 'blur']
     },
   ],
   deadline: [
     {
       required: true,
-      message: '请选择活动截止时间',
+      message: '请选择截止时间',
       trigger: 'change'
     },
   ],
@@ -128,6 +129,11 @@ const rules: Record<string, Rule[]> = {
       message: '请输入邮箱地址',
       trigger: 'change'
     },
+    {
+      type: 'email',
+      message: '这不是一个有效的邮箱',
+      trigger: 'blur'
+    }
   ],
   // todo: 手机号码校验，适配多国家
   phone: []
@@ -323,9 +329,10 @@ const [GoodsModal, goodsModalApi] = useVbenModal({
   connectedComponent: InGoodsModal,
   onOpenChange(isOpen) {
     if(!isOpen) {
-      // todo: 数据是需要过滤的，不然会导致重复添加
-      const data =  goodsModalApi.getData() as any[];
-      !isEmpty(data) && (data as any[]).forEach(item => {
+      // todo: 数据是需要过滤的，不然会导致重复添加 √
+      // 过滤逻辑在组件内部实现
+      const { newData } = goodsModalApi.getData();
+      !isEmpty(newData) && (newData as any[]).forEach(item => {
         // 默认佣金率
         item.target_commission=1;
         goodTableApi.grid.insertAt(item,-1)
@@ -457,7 +464,7 @@ const disabledDate = (current: Dayjs) => {
             <span class="text-base">备注</span>
             <ul class="dot-list">
               <li>给此邀请取一个容易识别的名称（例如目的、事件等），达人看不到此名称。</li>
-              <li>发送消息进行自我介绍并分享一些关于你对合作感兴趣的原因</li>
+              <li>过期后，达人将无法接受邀请，也不再有资格获得此邀请中提供的佣金。</li>
             </ul>
           </div>
 
@@ -485,6 +492,10 @@ const disabledDate = (current: Dayjs) => {
             <FormItem label="电话">
               <InputGroup compact>
                 <Select v-model:value="formState.country_code">
+                  <!-- 
+                   <template v-for="item in AreaCode">
+                    <SelectOption :value="item.label">US +{{item.value}}</SelectOption>
+                  </template> -->
                   <SelectOption value="US#1">US +1</SelectOption>
                   <SelectOption value="CN#86">CN +86</SelectOption>
                 </Select>
@@ -686,7 +697,7 @@ const disabledDate = (current: Dayjs) => {
           </span>
           <Input v-model:value="templateName" placeholder="请输入模板名称" />
         </div>
-        <Button type="primary" @click="handleNextStep">下一步： &ensp;选择发送的达人</Button>
+        <Button type="primary" @click="handleNextStep">下一步： &ensp;提交任务</Button>
     </div>
     </template>
   </Page>

@@ -6,7 +6,6 @@ import { useRouter } from 'vue-router';
 import { LOGIN_PATH } from '@vben/constants';
 import { preferences } from '@vben/preferences';
 import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
-import { useShopStore } from '#/store/shop';
 import { notification } from 'ant-design-vue';
 import { defineStore } from 'pinia';
 
@@ -17,7 +16,6 @@ import { md5EncryptPassword } from '#/utils/crypto';
 export const useAuthStore = defineStore('auth', () => {
   const accessStore = useAccessStore();
   const userStore = useUserStore();
-  const shopStore = useShopStore();
   const router = useRouter();
 
   const loginLoading = ref(false);
@@ -63,7 +61,6 @@ export const useAuthStore = defineStore('auth', () => {
 
         userStore.setUserInfo(userInfo);
         accessStore.setAccessCodes(accessCodes);
-        shopStore.setUserType(client_platform);
 
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false);

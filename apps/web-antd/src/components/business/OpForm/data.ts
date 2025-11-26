@@ -36,6 +36,7 @@ export function useFormSchema(): VbenFormSchema[] {
         },
         triggerFields: ['hasFilter'],
       },
+      help: '多少天内不重复给达人发信息',
       suffix: () => '天',
     },
     {

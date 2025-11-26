@@ -1,22 +1,32 @@
 <script lang='ts' setup>
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { useVbenModal } from '@vben/common-ui';
 
 // import { fakeProductData } from '../data'
 import TKGoods from '#/models/TKGoods';
 import { message } from 'ant-design-vue';
-import { sleep } from '@vben/utils';
+import { isEmpty, sleep } from '@vben/utils';
+import { ref, toRaw } from 'vue';
+import { useModal } from '#/adapter/modal';
 
+const goodSource = ref<Record<string, any>>([]);
+const checkedKeys = ref<string[]>([]);
 const _tkGoods = new TKGoods();
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useModal({
   fullscreenButton: false,
   centered: true,
   class: 'w-3/5',
   onConfirm: async () => {
-    const data =  tableApi.grid.getCheckboxRecords();
-    modalApi.setData(data);
+    const data =  tableApi.grid.getCheckboxRecords(true);
+    const { data: oldData } = modalApi.getData()
+    let filterData = filterSharedData(oldData, data) ?? [];
+
+    const result = isEmpty(oldData) ? data : (oldData as any[]).concat(filterData);
+    goodSource.value = result;
+    checkedKeys.value = result.map(item => item.product_id);
+
+    modalApi.setData({newData: filterData, data: result });
     modalApi.close();
-  },
+  }
 });
 const [Table, tableApi] = useVbenVxeGrid({
   formOptions: {
@@ -88,6 +98,10 @@ const [Table, tableApi] = useVbenVxeGrid({
         },
       },
     ],
+    rowConfig: {
+      useKey: true,
+      keyField: 'product_id',
+    },
     proxyConfig:{
       ajax: {
         // @ts-ignore
@@ -118,6 +132,9 @@ const [Table, tableApi] = useVbenVxeGrid({
             modalApi.close();
           }
         },
+        async querySuccess() {
+          await tableApi.grid.setCheckboxRowKey(toRaw(checkedKeys.value) ?? [], true);
+        }
       }
     },
     checkboxConfig: {
@@ -137,6 +154,11 @@ const [Table, tableApi] = useVbenVxeGrid({
     },
   },
 })
+const filterSharedData = (oldData: Record<string, any>, data: Record<string, any>) => {
+  if (isEmpty(oldData)) return data;
+  // @ts-ignore
+  return (data as any[]).filter((item: Record<string, any>) => !oldData.some((dataItem: Record<string, any>) => dataItem.product_id === item.product_id));
+}
 
 </script>
 <template>

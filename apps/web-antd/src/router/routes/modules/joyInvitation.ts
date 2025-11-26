@@ -8,6 +8,7 @@ const routes: RouteRecordRaw[] = [
       icon: 'lucide:layout-dashboard',
       order: 2,
       title: '达人邀约',
+      authority: ['Merchant'],
     },
     name: 'JoyInvitation',
     path: '/joy-invitation',
