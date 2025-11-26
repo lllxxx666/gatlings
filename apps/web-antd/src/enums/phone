@@ -1,0 +1,82 @@
+export const AreaCode = [
+  {
+    label: '中国大陆',
+    value: 86,
+  },
+  {
+    label: '香港',
+    value: 852,
+  },
+  {
+    label: '澳门',
+    value: 853,
+  },
+  {
+    label: '台湾',
+    value: 886,
+  },
+  {
+    label: '美国',
+    value: 1,
+  },
+  {
+    label: '英国',
+    value: 44,
+  },
+  {
+    label: '印尼',
+    value: 62,
+  },
+  {
+    label: '马来',
+    value: 60,
+  },
+  {
+    label: '泰国',
+    value: 66,
+  },
+  {
+    label: '越南',
+    value: 84,
+  },
+  {
+    label: '菲律宾',
+    value: 63,
+  },
+  {
+    label: '新加坡',
+    value: 65,
+  },
+  {
+    label: '墨西哥',
+    value: 52,
+  },
+  {
+    label: '西班牙',
+    value: 34,
+  },
+  {
+    label: '德国',
+    value: 49,
+  },
+  {
+    label: '法国',
+    value: 33,
+  },
+  {
+    label: '意大利',
+    value: 39,
+  },
+  {
+    label: '日本',
+    value: 81,
+  },
+  {
+    label: '巴西',
+    value: 55,
+  },
+  {
+    label: '爱尔兰',
+    value: 353,
+  },
+];
