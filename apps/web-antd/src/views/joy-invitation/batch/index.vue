@@ -134,7 +134,7 @@ const rules: Record<string, Rule[]> = {
 }
 const formProps = {
   colon: true,
-  model: formState,
+  model: formState.value,
   rules: rules,
 }
 
@@ -190,7 +190,6 @@ function onActionClick(e: OnActionClickParams<any>) {
 }
 
 const handleActionParams = async() => {
-
   await formRef.value.validate().then().catch(() => {
     message.warn('请填写必填项');
     throw new Error();
