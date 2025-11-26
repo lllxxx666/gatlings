@@ -696,7 +696,7 @@ const disabledDate = (current: Dayjs) => {
           </span>
           <Input v-model:value="templateName" placeholder="请输入模板名称" />
         </div>
-        <Button type="primary" @click="handleNextStep">下一步： &ensp;选择发送的达人</Button>
+        <Button type="primary" @click="handleNextStep">下一步： &ensp;提交任务</Button>
     </div>
     </template>
   </Page>

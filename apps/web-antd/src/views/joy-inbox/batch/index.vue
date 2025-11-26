@@ -8,7 +8,7 @@ import OpForm from '#/components/business/OpForm/index.vue';
 import FilterJoy from '#/components/business/FilterJoy/index.vue';
 import ExecuteModal from '#/components/ExecuteModal/index.vue';
 import { useVbenForm } from '#/adapter/form';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useColumns, useBaseFormSchema } from './data';
 import { useVbenVxeGrid, type OnActionClickParams } from '#/adapter/vxe-table';
 import { isEmpty } from '@vben/utils';
@@ -17,10 +17,7 @@ import TargetInbox from '#/api/PluginMessage/modules/inbox';
 import { createReusableTemplate, useThrottleFn } from '@vueuse/core';
 import decryptAES from '#/api/decryptAES';
 import { useAccessStore } from '@vben/stores';
-// import * as tkApi from '#/api/tk/index';
 
-
-// const data = await tkApi.getMarketplaceOption();
 const [DefinePanelTemplate, ReusePanelTemplate] = createReusableTemplate()
 const filterJoyRef = ref<InstanceType<typeof FilterJoy> | null>(null);
 const opFormRef = ref<InstanceType<typeof OpForm> | null>(null);
@@ -94,7 +91,7 @@ const saveTemplate = async() => {
 const addInfo = () => {
   const data =  infoGridApi.grid.getFullData();
   if (data.length >= 5) {
-    message.error('最多添加5条信息');
+    message.warn('最多添加5条信息');
     return;
   }
   infoGridApi.grid.insertAt({
@@ -109,14 +106,14 @@ const handleBeforeUpload = (row: any) => (file: File) => {
   // 检查文件类型是否为图片
   const isImage = file.type.startsWith('image/');
   if (!isImage) {
-    message.error('只能上传图片文件!');
+    message.warn('只能上传图片文件!');
     return false;
   }
 
   // 检查文件大小（2MB）
   const isLt2M = file.size / 1024 / 1024 < 2;
   if (!isLt2M) {
-    message.error('图片大小不能超过2MB!');
+    message.warn('图片大小不能超过2MB!');
     return false;
   }
 
@@ -215,7 +212,7 @@ const handleNextStep = useThrottleFn(async() => {
 const [InboxGrid, infoGridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useColumns(onActionClick),
-    height: 300,
+    minHeight: 300,
     keepSource: true,
     pagerConfig: {
       enabled: false,
@@ -362,7 +359,7 @@ const [BaseForm0, _baseFormApi0] = useVbenForm({
                       </Upload>
                   </template>
                   <template v-else>
-                    <Input v-model:value="row.goodId" placeholder="请输入商品卡" />
+                    <Input v-model:value="row.goodId" placeholder="请输入商品ID" />
                   </template>
                 </template>
                 <template #footer>

@@ -91,8 +91,13 @@ export function useColumns<T>(
       field: 'agencyCommissionStatus',
       title: '广告佣金（开启/关闭）',
       cellRender: {
-        attrs: { beforeChange: onStatusChange },
-        name: onStatusChange ? 'CellSwitch' : 'CellTag',
+        // attrs: { beforeChange: onStatusChange },
+        props: {
+          checkedChildren: '开启',
+          unCheckedChildren: '关闭',
+        },
+        name: 'CellSwitch',
+        // name: onStatusChange ? 'CellSwitch' : 'CellTag',
       },
     },
     {
