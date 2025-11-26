@@ -122,6 +122,10 @@ export const useAuthStore = defineStore('auth', () => {
       // 获取用户信息失败
       // Failed to get user information
       if (error.code && error.code === 402) activateAccount();
+      else if (error.code && error.code === 401) {
+        // 401:为用户不存在，当前的触发是由于数据库掉线； 未来可能的触发原因会是登录的账号被删除/改为不可以...
+        logout();
+      }
     }
 
     return userInfo;
