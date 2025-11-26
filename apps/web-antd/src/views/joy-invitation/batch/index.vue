@@ -128,6 +128,11 @@ const rules: Record<string, Rule[]> = {
       message: '请输入邮箱地址',
       trigger: 'change'
     },
+    {
+      type: 'email',
+      message: '这不是一个有效的邮箱',
+      trigger: 'blur'
+    }
   ],
   // todo: 手机号码校验，适配多国家
   phone: []
