@@ -329,9 +329,10 @@ const [GoodsModal, goodsModalApi] = useVbenModal({
   connectedComponent: InGoodsModal,
   onOpenChange(isOpen) {
     if(!isOpen) {
-      // todo: 数据是需要过滤的，不然会导致重复添加
-      const data =  goodsModalApi.getData() as any[];
-      !isEmpty(data) && (data as any[]).forEach(item => {
+      // todo: 数据是需要过滤的，不然会导致重复添加 √
+      // 过滤逻辑在组件内部实现
+      const { newData } = goodsModalApi.getData();
+      !isEmpty(newData) && (newData as any[]).forEach(item => {
         // 默认佣金率
         item.target_commission=1;
         goodTableApi.grid.insertAt(item,-1)
