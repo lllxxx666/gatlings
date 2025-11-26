@@ -349,6 +349,7 @@ const [BaseForm0, _baseFormApi0] = useVbenForm({
                         name="file"
                         accept="image/*"
                         list-type="picture"
+                        :maxCount="1"
                         class="upload-list-inline flex items-center gap-x-4"
                         :before-upload="handleBeforeUpload(row)"
                       >

@@ -83,7 +83,7 @@ const handleUpdateInvitationRecord = (event: CustomEvent) => {
     // 添加最后一条消息
     records.value.unshift(content);
     // 处理结束事件
-    emit('endUpdateRecord', true);
+    emit('endUpdateRecord', { status: 'success' });
     // 移除事件监听器
     removeListener();
     console.log('邀请记录更新已完成');

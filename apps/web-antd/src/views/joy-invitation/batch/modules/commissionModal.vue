@@ -1,11 +1,12 @@
 <script setup lang='ts'>
 import { useVbenForm } from '#/adapter/form';
-import { useVbenModal } from '@vben/common-ui';
+import { useModal } from '#/adapter/modal';
 import { ref } from 'vue';
+import { InputNumber } from 'ant-design-vue';
 
 const _isAds = ref(false);
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useModal({
   onOpenChange(isOpen) {
     if(isOpen) {
       const { isAds } = modalApi.getData();
@@ -38,7 +39,14 @@ const [Form, formApi] = useVbenForm({
 </script>
 <template>
   <Modal>
-    <Form />
+    <Form >
+       <template #target_commission="slotProps">
+          <InputNumber v-bind="slotProps" 
+            :keyboard="false" :controls="false" :precision="2"
+            :min="1" :max="80" addon-after="%"
+            placeholder="1.00 - 80.00" />
+      </template>
+    </Form>
   </Modal>
 </template>
 <style scoped></style>
