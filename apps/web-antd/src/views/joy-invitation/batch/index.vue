@@ -51,7 +51,7 @@ const onTemplateChange = async (value: number) => {
   rest.deadline = dayjs(rest.deadline);
   rest.email = rest.contacts_info[0].value;
   rest.phone = rest.contacts_info[1].value;
-  Object.assign(formState, rest);
+  Object.assign(formState.value, rest);
   Object.assign(free_sample_rule, freeSample);
 }
 const [BaseForm, _baseFormApi] = useVbenForm({
@@ -98,7 +98,7 @@ const [BaseForm0, _baseFormApi0] = useVbenForm({
 });
 
 const formRef = ref();
-const formState = reactive({
+const formState = ref({
   name: '',
   deadline: '',
   email: '',
@@ -225,25 +225,26 @@ const handleActionParams = async() => {
     }
   });
 
+  let rawFormState = formState.value;
   // deadline: 对应的字段应该是end_time 但推测这个字段名是由于组件导致的，tk未来也许会更改
   // 建议后期加上字段映射，通过字段映射管理去解决我们的字段命名与tk官方不一致的问题
-  const end_time = new Date(formState.deadline).getTime().toString();
+  const end_time = new Date(rawFormState.deadline).getTime().toString();
   const formData = {
-    name: formState.name,
+    name: rawFormState.name,
     end_time,
     // 需要通过接口affiliate_connection_submodule_global_config动态获得配置，目前先写死
     contacts_info: [{
       field: 7,
       title: '',
-      value: formState.email,
+      value: rawFormState.email,
     },{
       field: 46,
       title: '',
-      value: formState.phone,
-      country_code: formState.country_code,
+      value: rawFormState.phone,
+      country_code: rawFormState.country_code,
     }],
-    message: formState.message,
-    delivery_requirements: {content_option: formState.content_option},
+    message: rawFormState.message,
+    delivery_requirements: {content_option: rawFormState.content_option},
   };
 
 
