@@ -8,9 +8,9 @@ import OpForm from '#/components/business/OpForm/index.vue';
 import FilterJoy from '#/components/business/FilterJoy/index.vue';
 import ExecuteModal from '#/components/ExecuteModal/index.vue';
 import { useVbenForm } from '#/adapter/form';
-import { onMounted, ref } from 'vue';
-import { useColumns, useBaseFormSchema } from './data';
-import { useVbenVxeGrid, type OnActionClickParams } from '#/adapter/vxe-table';
+import { computed, onMounted, ref } from 'vue';
+import { useColumns, useBaseFormSchema, useColumns1 } from './data';
+import { useVbenVxeGrid, VxeUpload, type OnActionClickParams } from '#/adapter/vxe-table';
 import { isEmpty } from '@vben/utils';
 import * as api from '#/api/template';
 import TargetInbox from '#/api/PluginMessage/modules/inbox';
@@ -23,6 +23,16 @@ const filterJoyRef = ref<InstanceType<typeof FilterJoy> | null>(null);
 const opFormRef = ref<InstanceType<typeof OpForm> | null>(null);
 
 const accessStore = useAccessStore();
+const isInstitution = ref(false);
+onMounted(() => {
+  const codes = accessStore.accessCodes;
+
+  if (codes.includes('Institution')) {
+    isInstitution.value = true;
+  }else {
+    isInstitution.value = false;
+  }
+});
 
 const [Modal, modalApi] = useVbenModal({
   title: '私信任务',
@@ -43,7 +53,7 @@ const handlePanelChange = (isOpen: boolean) => {
   }
 };
 
-const inboxTypeOptions = [
+const inboxTypeOptions = computed(() => [
   {
     label: '文字',
     value: 'text',
@@ -53,10 +63,10 @@ const inboxTypeOptions = [
     value: 'image',
   },
   {
-    label: '商品卡',
+    label:  isInstitution.value ? '产品列表' :'商品卡',
     value: 'goods',
   },
-];
+]);
 
 const isSaveTemplate = ref(false);
 const templateName = ref('');
@@ -70,7 +80,14 @@ const saveTemplate = async() => {
     return;
   }
 
-  const data = infoGridApi.grid.getFullData();
+  let data;
+  if (is_benchmark_shop.value) {
+    data = iInboxGridApi.grid.getFullData();
+  }
+  else {
+    data = infoGridApi.grid.getFullData();
+  }
+
   if (data.length === 0) {
     message.warn('请添加信息');
     return;
@@ -98,6 +115,16 @@ const addInfo = () => {
     id: Math.random(),
     // content: '这是第' + (data.length + 1) + '条信息', // 图片 // 商品卡
     type: 'text',
+  },-1);
+};
+const addIInfo = () => {
+  const data =  iInboxGridApi.grid.getFullData();
+  if (data.length >= 5) {
+    message.warn('最多添加5条信息');
+    return;
+  }
+  iInboxGridApi.grid.insertAt({
+    id: Math.random(),
   },-1);
 };
 
@@ -142,9 +169,43 @@ const handleActionParams = async() => {
   // @ts-ignore
   const { formApi } = opFormRef.value;
 
-  const templateData = infoGridApi.grid.getFullData();
+  let data;
+  if (is_benchmark_shop.value) {
+    const dataSource = iInboxGridApi.grid.getFullData();
+    data = dataSource.map(item => {
+      const message_type = [
+        {
+          content: item.contentText,
+          type: 'text',
+        },
+        {
+          content: item.content,
+          type: 'image',
+        },
+        {
+          content: item.productName,
+          type: 'goods',
+          productSelectType: 'name'
+        }
+      ]
+      return {
+        shopName: item.shopName,
+        minGMV: item.minGMV,
+        message_type
+      }
+    });
+  }
+  else {
+    data = infoGridApi.grid.getFullData();
+    // 仅商家版的非对标店铺 是使用商品卡 即采用id搜索
+    data.forEach(item => {
+      if (item.type === 'goods') {
+        item.productSelectType = isInstitution.value ? 'name' : 'id'
+      }
+    });
+  }
 
-  if (templateData.length === 0) {
+  if (data.length === 0) {
     message.warn('请先创建私信');
     return;
   }
@@ -173,7 +234,7 @@ const handleActionParams = async() => {
   const send_message = {
     need_send_num: formData.need_send_num,
     filter_day: formData.filter_day,
-    message_type: templateData,
+    message_type: data,
     is_benchmark_shop: is_benchmark_shop.value,
   };
 
@@ -222,6 +283,24 @@ const [InboxGrid, infoGridApi] = useVbenVxeGrid({
     },
     rowConfig: {
       keyField: 'id',
+    },
+  },
+});
+
+const [IInboxGrid, iInboxGridApi] = useVbenVxeGrid({
+  gridOptions: {
+    columns: useColumns1(onActionClick),
+    minHeight: 300,
+    pagerConfig: {
+      enabled: false,
+    },
+    cellConfig: {
+      height: 80
+    },
+    editConfig: {
+      enabled: true,
+      trigger: 'click',
+      mode: 'cell',
     },
   },
 });
@@ -307,75 +386,119 @@ const [BaseForm0, _baseFormApi0] = useVbenForm({
             <span class="flex-1 text-center">{{ panelCenterText }}</span>
           </div>
         </template>
-        <div class="w-full flex p-2 min-h-[200px] gap-x-6">
-          <div class="w-1/5 flex flex-col">
-            <span class="text-base">消息</span>
-            <ul class="dot-list">
-              <li>发送消息进行自我介绍并分享一些关于你对合作感兴趣的原因</li>
-            </ul>
 
-            <div class="bg-[#F7F7F7] p-4 flex flex-col gap-y-2 min-h-[180px]">
-              <div class="text-xs text-[#00000099]">
-                请注意以下官方规则限制，调整内容顺序，保证信息触达的有效性和完整性
-              </div>
-              <div class="text-xs text-[#ff0000CC]">
-                <div> 1、达人未首次回复时，最高仅可发送5条信息内容，按照“消息序号”的排序发送；每条消息即为一次发送</div>
-                <div>2、私信图片需低于2M，图片过大会导致私信失败</div>
+        <template v-if="!is_benchmark_shop">
+          <div class="w-full flex p-2 min-h-[200px] gap-x-6">
+            <div class="w-1/5 flex flex-col">
+              <span class="text-base">消息</span>
+              <ul class="dot-list">
+                <li>发送消息进行自我介绍并分享一些关于你对合作感兴趣的原因</li>
+              </ul>
+
+              <div class="bg-[#F7F7F7] p-4 flex flex-col gap-y-2 min-h-[180px]">
+                <div class="text-xs text-[#00000099]">
+                  请注意以下官方规则限制，调整内容顺序，保证信息触达的有效性和完整性
+                </div>
+                <div class="text-xs text-[#ff0000CC]">
+                  <div> 1、达人未首次回复时，最高仅可发送5条信息内容，按照“消息序号”的排序发送；每条消息即为一次发送</div>
+                  <div>2、私信图片需低于2M，图片过大会导致私信失败</div>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="w-4/5">
-              <InboxGrid>
-                <template #toolbar-tools>
-                  <Button type="primary" @click="addInfo">新增信息</Button>
-                </template>
-                <template #type="{row}">
-                  <Select
-                    v-model:value="row.type"
-                    :options="inboxTypeOptions"
-                    placeholder="请选择信息类型"
-                    class="w-full"
-                  />
-                </template>
-                <template #content="{row}">
-                  <template v-if="row.type === 'text'">
-                    <Input v-model:value="row.content" />
+            <div class="w-4/5">
+                <InboxGrid>
+                  <template #toolbar-tools>
+                    <Button type="primary" @click="addInfo">新增信息</Button>
                   </template>
-                  <template v-else-if="row.type === 'image'">
-                      <Upload
-                        name="file"
-                        accept="image/*"
-                        list-type="picture"
-                        :maxCount="1"
-                        class="upload-list-inline flex items-center gap-x-4"
-                        :before-upload="handleBeforeUpload(row)"
-                      >
-                        <div class="flex gap-x-1">
-                          <Button class="flex items-center gap-x-2">
-                            <span class="size-4 icon-[mdi--tray-upload]"></span>
-                            上传图片
-                          </Button>
-                        </div>
-                      </Upload>
+                  <template #type="{row}">
+                    <Select
+                      v-model:value="row.type"
+                      :options="inboxTypeOptions"
+                      placeholder="请选择信息类型"
+                      class="w-full"
+                    />
                   </template>
-                  <template v-else>
-                    <Input v-model:value="row.goodId" placeholder="请输入商品ID" />
+                  <template #content="{row}">
+                    <template v-if="row.type === 'text'">
+                      <Input v-model:value="row.content" />
+                    </template>
+                    <template v-else-if="row.type === 'image'">
+                        <Upload
+                          name="file"
+                          accept="image/*"
+                          list-type="picture"
+                          :maxCount="1"
+                          class="upload-list-inline flex items-center gap-x-4"
+                          :before-upload="handleBeforeUpload(row)"
+                          @preview="() => {}"
+                        >
+                          <div class="flex gap-x-1">
+                            <Button class="flex items-center gap-x-2">
+                              <span class="size-4 icon-[mdi--tray-upload]"></span>
+                              上传图片
+                            </Button>
+                          </div>
+                        </Upload>
+                    </template>
+                    <template v-else>
+                      <Input
+                        v-model:value="row.content"
+                        :placeholder="isInstitution ? '请输入列表名称' : '请输入商品ID'" />
+                    </template>
                   </template>
-                </template>
-                <template #footer>
-                  <div class="w-full flex justify-end items-center gap-x-4 text-sm">
-                    <span>
-                      <Checkbox v-model:checked="isSaveTemplate" />
-                      快速存为私信模板
-                    </span>
-                    <Input class="w-[180px]" v-model:value="templateName" placeholder="请输入模板名称" />
-                    <Button type="primary" @click="saveTemplate">保存</Button>
-                  </div>
-                </template>
-              </InboxGrid>
-          </div>
+                  <template #footer>
+                    <div class="w-full flex justify-end items-center gap-x-4 text-sm">
+                      <span>
+                        <Checkbox v-model:checked="isSaveTemplate" />
+                        快速存为私信模板
+                      </span>
+                      <Input class="w-[180px]" v-model:value="templateName" placeholder="请输入模板名称" />
+                      <Button type="primary" @click="saveTemplate">保存</Button>
+                    </div>
+                  </template>
+                </InboxGrid>
+            </div>
 
-        </div>
+          </div>
+        </template>
+        <template v-else>
+          <div class="w-full flex min-h-[200px]">
+            <IInboxGrid class="w-full" >
+              <template #toolbar-tools>
+                <Button type="primary" @click="addIInfo">新增信息</Button>
+              </template>
+              <template #contentImage="{row}">
+                <Upload
+                  name="file"
+                  accept="image/*"
+                  list-type="picture"
+                  :maxCount="1"
+                  class="upload-list-inline flex items-center gap-x-4"
+                  :before-upload="handleBeforeUpload(row)"
+                  @preview="() => {}"
+                >
+                  <div class="flex gap-x-1">
+                    <Button class="flex items-center gap-x-2">
+                      <span class="size-4 icon-[mdi--tray-upload]"></span>
+                      上传图片
+                    </Button>
+                  </div>
+                </Upload>
+              </template>
+
+              <template #footer>
+                <div class="w-full flex justify-end items-center gap-x-4 text-sm">
+                  <span>
+                    <Checkbox v-model:checked="isSaveTemplate" />
+                    快速存为私信模板
+                  </span>
+                  <Input class="w-[180px]" v-model:value="templateName" placeholder="请输入模板名称" />
+                  <Button type="primary" @click="saveTemplate">保存</Button>
+                </div>
+              </template>
+            </IInboxGrid>
+          </div>
+        </template>
       </CollapsePanel>
       <!-- <CollapsePanel key="2">
         <template #header>

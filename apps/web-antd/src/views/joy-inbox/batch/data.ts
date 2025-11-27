@@ -80,6 +80,84 @@ export function useColumns<T>(
     },
   ];
 }
+export function useColumns1<T>(
+  onActionClick: OnActionClickFn<T>,
+): VxeTableGridOptions['columns'] {
+  return [
+    { title: '序号', type: 'seq', width: 50 },
+    {
+      field: 'shopName',
+      title: '对标店铺名称',
+      width: 120,
+      editRender: {
+        name: 'VxeInput',
+        placeholder: '请输入对标店铺名称',
+      },
+    },
+    {
+      field: 'minGMV',
+      title: '最小GMV',
+      editRender: {
+        name: 'VxeInput',
+        placeholder: '请输入',
+        props: {
+          type: 'number',
+          min: 0,
+        },
+      },
+    },
+    {
+      field: 'productName',
+      title: '产品名称',
+      editRender: {
+        name: 'VxeInput',
+        placeholder: '请输入产品名称',
+      },
+    },
+    {
+      field: 'contentText',
+      title: '发送消息（文字）',
+      editRender: {
+        name: 'VxeInput',
+        placeholder: '请输入内容',
+      },
+    },
+    {
+      field: 'contentImage',
+      title: '发送消息（图片）',
+      // editRender: {
+      //   name: 'VxeUpload',
+      //   placeholder: '请上传图片',
+      //   props: {
+      //     mode: 'image',
+      //     moreConfig: {
+      //       maxCount: 1,
+      //       showMoreButton: false,
+      //     },
+      //     'auto-hidden-button': true,
+      //     size: 'mini',
+      //     singleMode: true,
+      //     limitSize: 2, // 单位为MB
+      //   },
+      // },
+      slots: { default: 'contentImage' },
+    },
+    {
+      align: 'center',
+      cellRender: {
+        attrs: {
+          onClick: onActionClick,
+        },
+        options: ['delete'],
+        name: 'CellOperation',
+      },
+      field: 'operation',
+      fixed: 'right',
+      title: '操作',
+      width: 80,
+    },
+  ];
+}
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {

@@ -24,7 +24,7 @@ import { createReusableTemplate, useThrottleFn } from '@vueuse/core';
 import { useAccessStore } from '@vben/stores';
 import decryptAES from '#/api/decryptAES';
 import { isEmpty, sleep } from '@vben/utils';
-import TargetInvitation from '#/api/PluginMessage/modules/invitation';
+import {TargetInvitation} from '#/api/PluginMessage/modules/invitation';
 // import { AreaCode } from '#/enums/phone';
 
 const [DefinePanelTemplate, ReusePanelTemplate] = createReusableTemplate();
@@ -172,6 +172,7 @@ const saveTemplate = async (data: any) => {
     });
     return;
   }
+  debugger;
   try {
     await api.create({
       type: 2,
@@ -224,7 +225,11 @@ const handleActionParams = async() => {
         target_commission: item.target_commission *100,
         target_ads_commission: item.target_ads_commission *100,
       }
-    }else return {
+    }else if(isEmpty(item.target_commission)) {
+      message.warn('商品佣金率不可为空');
+      throw new Error('商品佣金率不可为空');
+    }
+    else return {
       product_id: item.product_id,
       target_commission: item.target_commission *100,
     }
@@ -282,14 +287,14 @@ const handleNextStep = useThrottleFn(async() => {
 
     await saveTemplate(templateData); // 快速存为邀约模板
 
-    const token = decryptAES(accessStore.accessToken);
-    const mergedParams = Object.assign({}, templateData, {
-     account_token: token
-    });
+    // const token = decryptAES(accessStore.accessToken);
+    // const mergedParams = Object.assign({}, templateData, {
+    //  account_token: token
+    // });
 
-    const pm = TargetInvitation(mergedParams, {once: false, autoCancel: false});
-    modalApi.setData({taskStatus: 'pending'}).open()
-    pm.startTask();
+    // const pm = new TargetInvitation(mergedParams, {once: false, autoCancel: false});
+    // modalApi.setData({taskStatus: 'pending'}).open()
+    // pm.startTask();
 
 
   } catch (error) {
@@ -390,8 +395,13 @@ const setBAdsCommission = (rest: any) => {
   data.forEach(item => {
     item.target_ads_commission = rest.target_commission;
   })
-
 }
+const checkCommission = (value: any, text: string) => {
+  if(isEmpty(value)) {
+    message.info(`${text}不可为空`)
+  }
+}
+
 const deleteAll = () => {
   goodTableApi.grid.removeInsertRow();
 }
@@ -492,7 +502,7 @@ const disabledDate = (current: Dayjs) => {
             <FormItem label="电话">
               <InputGroup compact>
                 <Select v-model:value="formState.country_code">
-                  <!-- 
+                  <!--
                    <template v-for="item in AreaCode">
                     <SelectOption :value="item.label">US +{{item.value}}</SelectOption>
                   </template> -->
@@ -621,6 +631,7 @@ const disabledDate = (current: Dayjs) => {
               <InputNumber v-model:value="row.target_commission"
                 :keyboard="false" :controls="false" :precision="2"
                 :min="1" :max="80" addon-after="%"
+                @blur="checkCommission(row.target_commission,'佣金率')"
                 placeholder="1.00 - 80.00" />
               <!-- 未来再做吧 -->
               <span v-if="false" class="text-xs text-gray-500 mt-2">预计佣金:&emsp;{{row.product_id}}</span>

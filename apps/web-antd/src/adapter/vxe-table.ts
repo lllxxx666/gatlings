@@ -326,3 +326,4 @@ export type OnActionClickFn<T = Recordable<any>> = (
   params: OnActionClickParams<T>,
 ) => void;
 export type * from '@vben/plugins/vxe-table';
+export { VxeUpload } from '@vben/plugins/vxe-table';

@@ -8,3 +8,6 @@ export type {
   VxeGridProps,
   VxeGridPropTypes,
 } from 'vxe-table';
+
+import { VxeUpload } from 'vxe-pc-ui';
+export { VxeUpload };
