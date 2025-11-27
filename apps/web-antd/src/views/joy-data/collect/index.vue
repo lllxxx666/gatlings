@@ -92,6 +92,10 @@ const [Table, tableApi] = useVbenVxeGrid({
 
 const readSheet2Array = (sheet: XLSX.WorkSheet) => {
   const jsonD =  XLSX.utils.sheet_to_json(sheet, { header: 1 });
+  // 算了，等产品提到再做吧 todo: 处理用户上传的数据不合格问题
+  // try {} catch(error) {
+  //   throw Error('')
+  // }
   //@ts-ignore
   return jsonD.slice(1).map(item => item[0]);
 }
