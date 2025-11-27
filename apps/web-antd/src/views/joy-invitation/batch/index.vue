@@ -24,7 +24,7 @@ import { createReusableTemplate, useThrottleFn } from '@vueuse/core';
 import { useAccessStore } from '@vben/stores';
 import decryptAES from '#/api/decryptAES';
 import { isEmpty, sleep } from '@vben/utils';
-import TargetInvitation from '#/api/PluginMessage/modules/invitation';
+import {TargetInvitation} from '#/api/PluginMessage/modules/invitation';
 // import { AreaCode } from '#/enums/phone';
 
 const [DefinePanelTemplate, ReusePanelTemplate] = createReusableTemplate();
@@ -172,6 +172,7 @@ const saveTemplate = async (data: any) => {
     });
     return;
   }
+  debugger;
   try {
     await api.create({
       type: 2,
@@ -286,14 +287,14 @@ const handleNextStep = useThrottleFn(async() => {
 
     await saveTemplate(templateData); // 快速存为邀约模板
 
-    const token = decryptAES(accessStore.accessToken);
-    const mergedParams = Object.assign({}, templateData, {
-     account_token: token
-    });
+    // const token = decryptAES(accessStore.accessToken);
+    // const mergedParams = Object.assign({}, templateData, {
+    //  account_token: token
+    // });
 
-    const pm = TargetInvitation(mergedParams, {once: false, autoCancel: false});
-    modalApi.setData({taskStatus: 'pending'}).open()
-    pm.startTask();
+    // const pm = new TargetInvitation(mergedParams, {once: false, autoCancel: false});
+    // modalApi.setData({taskStatus: 'pending'}).open()
+    // pm.startTask();
 
 
   } catch (error) {
@@ -501,7 +502,7 @@ const disabledDate = (current: Dayjs) => {
             <FormItem label="电话">
               <InputGroup compact>
                 <Select v-model:value="formState.country_code">
-                  <!-- 
+                  <!--
                    <template v-for="item in AreaCode">
                     <SelectOption :value="item.label">US +{{item.value}}</SelectOption>
                   </template> -->

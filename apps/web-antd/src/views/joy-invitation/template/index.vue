@@ -34,16 +34,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           };
           const res = await api.list({type:2,...pageP});
           const resData = res.list;
-          resData.forEach((item: any) => {
-            item.templateName = item.name;
-            const content = JSON.parse(item.content);
-            content.email = content.contacts_info[0].value;
-            content.deadline = content.end_time;
-            Object.assign(item, content);
-          });
+          const _items =  loadData(resData);
           return {
-            total: res.total,
-            items: resData,
+            total: _items.length,
+            items: _items,
           };
         },
       },
@@ -54,6 +48,20 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
+const loadData = (resData: any) => {
+  const items = resData.map((item: any) => {
+    let newItem = {};
+    item.templateName = item.name;
+    const content = JSON.parse(item.content);
+    const { invitation_group } = content;
+    let email = invitation_group.contacts_info[0].value;
+    let deadline = invitation_group.end_time;
+    let name = invitation_group.name;
+    Object.assign(newItem, {templateName: item.name, name, email, deadline});
+    return newItem;
+  });
+  return items
+}
 function onActionClick(e: OnActionClickParams<any>) {
   switch (e.code) {
     case 'delete': {
@@ -95,7 +103,7 @@ function onCreate() {
 <template>
   <Page auto-content-height>
     <FormModal @success="onRefresh" />
-    <Grid :table-title="'邀约模板'">
+    <Grid :table-title="'邀约模板'" class="h-full">
       <template #toolbar-tools>
         <Button type="primary" @click="onCreate">
           <Plus class="size-5" />

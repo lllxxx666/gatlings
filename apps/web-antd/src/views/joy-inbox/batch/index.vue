@@ -430,6 +430,7 @@ const [BaseForm0, _baseFormApi0] = useVbenForm({
                           :maxCount="1"
                           class="upload-list-inline flex items-center gap-x-4"
                           :before-upload="handleBeforeUpload(row)"
+                          @preview="() => {}"
                         >
                           <div class="flex gap-x-1">
                             <Button class="flex items-center gap-x-2">
@@ -474,6 +475,7 @@ const [BaseForm0, _baseFormApi0] = useVbenForm({
                   :maxCount="1"
                   class="upload-list-inline flex items-center gap-x-4"
                   :before-upload="handleBeforeUpload(row)"
+                  @preview="() => {}"
                 >
                   <div class="flex gap-x-1">
                     <Button class="flex items-center gap-x-2">
