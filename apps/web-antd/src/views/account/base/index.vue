@@ -15,6 +15,7 @@ const {
 } = storeToRefs(userStore);
 
 const baseData = ref<{ label: string; value: string; }[]>([]);
+const isMainAccount = ref(true);
 const sub_accountList = ref<any[]>([]);
 const activationData = ref({});
 const sub_account_num = computed(() => sub_accountList.value.length)
@@ -130,11 +131,20 @@ watch(() => userInfo.value,
   (val) => {
     if(!val) return;
     activationData.value = val.activation_plan;
-    baseData.value = [
-      {label:'主账号',value: val.account},
-      {label:'账号到期时间',value: val.expire_time},
-    ]
-    sub_accountList.value = val.sub_accounts;
+    isMainAccount.value = val.parent_id === 0;
+    if (isMainAccount.value ) {
+      baseData.value = [
+        {label:'主账号',value: val.account},
+        {label:'账号到期时间',value: val.expire_time},
+      ];
+      sub_accountList.value = val.sub_accounts;
+    }else {
+      baseData.value = [
+        {label:'当前账号',value: val.account},
+        {label:'账号到期时间',value: val.expire_time},
+      ]
+      sub_accountList.value = [];
+    }
   },
   {
     immediate: true
@@ -166,7 +176,7 @@ watch(() => userInfo.value,
         </div>
       </Card >
 
-    <AccountTable >
+    <AccountTable v-if="isMainAccount">
       <template #toolbar-actions>
         <div class="flex w-full justify-between">
           <span class="ml-2 text-2lx font-semibold">子账号 {{sub_account_num}}/10</span>
