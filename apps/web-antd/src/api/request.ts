@@ -98,7 +98,20 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       config.headers.Authorization = formatToken(accessStore.accessToken);
       config.headers['Accept-Language'] = preferences.app.locale;
       config.headers['x-client-type'] = 'web';
-      config.headers['Content-Type'] = 'multipart/form-data';
+      // 修改 Content-Type 设置逻辑，支持 JSON 格式
+      // 如果未设置 Content-Type 或不是 multipart/form-data，则允许根据实际需求设置
+      if (!config.headers['Content-Type']) {
+        // 如果请求数据是对象且没有指定 Content-Type，则默认使用 JSON
+        if (
+          config.data &&
+          typeof config.data === 'object' &&
+          !(config.data instanceof FormData)
+        ) {
+          config.headers['Content-Type'] = 'application/json';
+        } else {
+          config.headers['Content-Type'] = 'multipart/form-data';
+        }
+      }
       return config;
     },
   });
