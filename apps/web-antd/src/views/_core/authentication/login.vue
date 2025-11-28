@@ -35,7 +35,7 @@ const formSchema = computed((): VbenFormSchema[] => {
         .default('0'),
     },
     {
-      component: 'VbenInput',
+      component: 'InputEmail',
       componentProps: {
         placeholder: $t('authentication.usernameTip'),
       },

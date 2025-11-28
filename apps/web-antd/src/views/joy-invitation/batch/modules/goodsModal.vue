@@ -133,6 +133,8 @@ const [Table, tableApi] = useVbenVxeGrid({
           }
         },
         async querySuccess() {
+          const { data } = modalApi.getData()
+          checkedKeys.value = data.map((item: any) => item.product_id);
           await tableApi.grid.setCheckboxRowKey(toRaw(checkedKeys.value) ?? [], true);
         }
       }

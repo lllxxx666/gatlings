@@ -1,0 +1,26 @@
+export const supportedEmail = [
+  '@qq.com',
+  '@163.com',
+  '@126.com',
+  '@sina.com',
+  '@sina.cn',
+  '@139.com',
+  '@189.cn',
+  '@foxmail.com',
+  '@gmail.com',
+  '@yahoo.com',
+  '@outlook.com',
+];
+export const emailSuffixList = [
+  { label: '@qq.com', value: '@qq.com' },
+  { label: '@163.com', value: '@163.com' },
+  { label: '@126.com', value: '@126.com' },
+  { label: '@sina.com', value: '@sina.com' },
+  { label: '@sina.cn', value: '@sina.cn' },
+  { label: '@139.com', value: '@139.com' },
+  { label: '@189.cn', value: '@189.cn' },
+  { label: '@foxmail.com', value: '@foxmail.com' },
+  { label: '@gmail.com', value: '@gmail.com' },
+  { label: '@yahoo.com', value: '@yahoo.com' },
+  { label: '@outlook.com', value: '@outlook.com' },
+];

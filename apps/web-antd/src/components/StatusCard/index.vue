@@ -8,11 +8,14 @@ import { useVbenForm } from '#/adapter/form';
 import { AmericaArea, AsiaArea, EuropeArea, Intercontinental } from '#/enums/area';
 import { $t } from '#/locales';
 import PluginMessage from '#/api/PluginMessage';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { useAccessStore } from '@vben/stores';
 const shopStore = useShopStore();
-const { userType, shopInfo, status} = storeToRefs(shopStore);
+const accessStore = useAccessStore();
+const { shopInfo, status} = storeToRefs(shopStore);
 const loginUrl = ref('');
 
+const is_Institution = computed(() => accessStore.accessCodes.includes('Institution'));
 
 const pm =  new PluginMessage('getAccountInfo',{},
   {
@@ -28,10 +31,19 @@ const [Modal, modalApi] = useModal({
   fullscreenButton: false,
 
   async onConfirm() {
-    const { area } = await formApi.submitForm();
-    if (!area) {
-      message.error('请先选择');
-      return;
+    const { area, type } = await formApi.submitForm();
+
+    if (is_Institution.value) {
+      if(!type){
+        message.error('请先选择');
+        return;
+      }
+    }
+    else {
+      if (!area) {
+        message.error('请先选择');
+        return;
+      }
     }
     modalApi.setState({ loading: true });
     pm.send();
@@ -39,7 +51,7 @@ const [Modal, modalApi] = useModal({
       shopStore.setAllInfo(data);
 
       const { region } = data;
-      if (region!== area) {
+      if (!is_Institution.value && region!== area) {
         message.error('登录的账号与选中区域不一致，请先登录');
         loginUrl.value = shopStore.getLoginUrl(area);
       }
@@ -91,16 +103,16 @@ const [Form, formApi] = useVbenForm({
         options: [
           {
             label: '店铺模式',
-            value: 0,
+            value: false,
           },
           {
             label: 'TAP模式',
-            value: 1,
+            value: true,
           },
         ],
         optionType: 'button',
       },
-      defaultValue: userType,
+      defaultValue: is_Institution.value,
       hide: true,
     },
     {
@@ -112,7 +124,7 @@ const [Form, formApi] = useVbenForm({
         class: 'w-[240px]',
       },
       dependencies: {
-        show: (values) => values.mode === 0,
+        show: (values) => !values.mode,
         triggerFields: ['mode'],
       }
     },
@@ -125,7 +137,7 @@ const [Form, formApi] = useVbenForm({
         class: 'w-full',
       },
       dependencies: {
-        show: (values) => values.mode === 1,
+        show: (values) => values.mode,
         triggerFields: ['mode'],
       }
     },

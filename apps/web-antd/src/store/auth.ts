@@ -57,7 +57,12 @@ export const useAuthStore = defineStore('auth', () => {
           getAccessCodesApi(),
         ]);
 
-        userInfo = fetchUserInfoResult;
+        // @ts-ignore
+        userInfo = fetchUserInfoResult ?? {};
+        let role = getExRole(userInfo);
+        (accessCodes as string[]).push(role);
+        // @ts-ignore
+        userInfo.roles = accessCodes;
 
         userStore.setUserInfo(userInfo);
         accessStore.setAccessCodes(accessCodes);
@@ -87,6 +92,15 @@ export const useAuthStore = defineStore('auth', () => {
     return {
       userInfo,
     };
+  }
+  function getExRole(userInfo: any) {
+    let roles = {
+      institution: 'Institution',
+      merchant: 'Merchant',
+    }
+    if (userInfo.platform === 1)
+      return roles.institution;
+    else return roles.merchant;
   }
 
   async function logout(redirect: boolean = true) {

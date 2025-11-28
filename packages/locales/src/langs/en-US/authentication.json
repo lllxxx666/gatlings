@@ -30,6 +30,7 @@
   "passwordStrength": "Use 8 or more characters with a mix of letters, numbers & symbols",
   "forgetPassword": "Forget Password?",
   "forgetPasswordSubtitle": "Enter your email and we'll send you instructions to reset your password",
+  "resetPasswordSuccess": "Reset Password Successful",
   "emailTip": "Please enter email",
   "emailValidErrorTip": "The email format you entered is incorrect",
   "sendResetLink": "Send Reset Link",

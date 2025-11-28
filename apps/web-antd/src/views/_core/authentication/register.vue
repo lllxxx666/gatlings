@@ -14,10 +14,12 @@ import { PLATFORM_OPTIONS } from './constant';
 import { sendCode, register } from '#/api/core/user';
 import { useThrottleFn } from '@vueuse/core'
 import { useModal } from '#/adapter/modal';
+import { useRouter } from 'vue-router';
 
 defineOptions({ name: 'Register' });
 
 const loading = ref(false);
+const router = useRouter();
 
 const [Modal, modalApi] = useModal({
   connectedComponent: AgreementModal,
@@ -41,7 +43,7 @@ const openPrivacyAgreement = ()=>{
 const formSchema = computed((): VbenFormSchema[] => {
   return [
     {
-      component: 'VbenInput',
+      component: 'InputEmail',
       componentProps: {
         placeholder: $t('authentication.usernameTip'),
       },
@@ -178,12 +180,15 @@ const formSchema = computed((): VbenFormSchema[] => {
     },
   ];
 });
-
+function goToLogin() {
+  router.push('/auth/login');
+}
 const handleSubmit = useThrottleFn(async (value: Recordable<any>)=> {
   loading.value = true;
   const { agreePolicy, ...params } = value;
   try {
     const res = await register(params);
+    goToLogin();
     message.success(res.msg ?? '账户注册成功');
   }
   catch (error: any) {
