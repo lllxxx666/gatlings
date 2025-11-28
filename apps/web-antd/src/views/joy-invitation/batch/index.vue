@@ -172,7 +172,7 @@ const saveTemplate = async (data: any) => {
     });
     return;
   }
-  debugger;
+
   try {
     await api.create({
       type: 2,
@@ -287,14 +287,14 @@ const handleNextStep = useThrottleFn(async() => {
 
     await saveTemplate(templateData); // 快速存为邀约模板
 
-    // const token = decryptAES(accessStore.accessToken);
-    // const mergedParams = Object.assign({}, templateData, {
-    //  account_token: token
-    // });
+    const token = decryptAES(accessStore.accessToken);
+    const mergedParams = Object.assign({}, templateData, {
+     account_token: token
+    });
 
-    // const pm = new TargetInvitation(mergedParams, {once: false, autoCancel: false});
-    // modalApi.setData({taskStatus: 'pending'}).open()
-    // pm.startTask();
+    const pm = new TargetInvitation(mergedParams, {once: false, autoCancel: false});
+    modalApi.setData({taskStatus: 'pending'}).open()
+    pm.startTask();
 
 
   } catch (error) {
