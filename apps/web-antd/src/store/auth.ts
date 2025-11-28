@@ -57,11 +57,14 @@ export const useAuthStore = defineStore('auth', () => {
           getAccessCodesApi(),
         ]);
 
-        userInfo = fetchUserInfoResult;
-
-        userStore.setUserInfo(userInfo);
+        // @ts-ignore
+        userInfo = fetchUserInfoResult ?? {};
         let role = getExRole(userInfo);
         (accessCodes as string[]).push(role);
+        // @ts-ignore
+        userInfo.roles = accessCodes;
+
+        userStore.setUserInfo(userInfo);
         accessStore.setAccessCodes(accessCodes);
 
         if (accessStore.loginExpired) {
