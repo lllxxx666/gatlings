@@ -344,6 +344,10 @@ const [GoodsModal, goodsModalApi] = useVbenModal({
       })
       goodTableApi.grid.getUpdateRecords();
     }
+    else {
+      const data = goodTableApi.grid.getFullData();
+      goodsModalApi.setData({ data });
+    }
   },
 });
 
