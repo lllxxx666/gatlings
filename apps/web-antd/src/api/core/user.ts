@@ -24,6 +24,12 @@ export async function getUserInfoApi() {
   return requestClient.get<UserInfo>('/user/info');
 }
 /**
+ * 重置密码
+ */
+export async function postResetPassApi(data: any) {
+  return requestClient.post('/user/find_pass', data);
+}
+/**
  * 激活
  */
 export async function activateApi(data: any) {
