@@ -17,6 +17,10 @@ import { notification } from 'ant-design-vue';
 import SliderRange from '#/components/Form/SliderRange.vue';
 import Slider from '#/components/Form/Slider.vue';
 
+const InputEmail = defineAsyncComponent(() =>
+  import('#/components/authentication/InputEmail.vue'),
+);
+
 const AutoComplete = defineAsyncComponent(
   () => import('ant-design-vue/es/auto-complete'),
 );
@@ -109,6 +113,7 @@ export type ComponentType =
   | 'Divider'
   | 'IconPicker'
   | 'Input'
+  | 'InputEmail'
   | 'InputNumber'
   | 'InputPassword'
   | 'Mentions'
@@ -175,6 +180,7 @@ async function initComponentAdapter() {
       modelValueProp: 'value',
     }),
     Input: withDefaultPlaceholder(Input, 'input'),
+    InputEmail,
     InputNumber: withDefaultPlaceholder(InputNumber, 'input'),
     InputPassword: withDefaultPlaceholder(InputPassword, 'input'),
     Mentions: withDefaultPlaceholder(Mentions, 'input'),

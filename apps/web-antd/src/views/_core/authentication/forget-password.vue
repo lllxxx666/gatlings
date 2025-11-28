@@ -20,7 +20,7 @@ const router = useRouter();
 const formSchema = computed((): VbenFormSchema[] => {
   return [
     {
-      component: 'VbenInput',
+      component: 'InputEmail',
       componentProps: {
         placeholder: 'example@example.com',
       },

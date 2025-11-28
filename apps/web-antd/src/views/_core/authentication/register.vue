@@ -43,7 +43,7 @@ const openPrivacyAgreement = ()=>{
 const formSchema = computed((): VbenFormSchema[] => {
   return [
     {
-      component: 'VbenInput',
+      component: 'InputEmail',
       componentProps: {
         placeholder: $t('authentication.usernameTip'),
       },
