@@ -198,7 +198,7 @@ function onActionClick(e: OnActionClickParams<any>) {
 
 const handleActionParams = async() => {
   await formRef.value.validate().then().catch(() => {
-    message.warn('请填写必填项');
+    message.warn('请完善创建邀约栏中的必填项');
     throw new Error();
   });
 
