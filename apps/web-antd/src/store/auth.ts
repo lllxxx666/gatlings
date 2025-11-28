@@ -60,6 +60,8 @@ export const useAuthStore = defineStore('auth', () => {
         userInfo = fetchUserInfoResult;
 
         userStore.setUserInfo(userInfo);
+        let role = getExRole(userInfo);
+        (accessCodes as string[]).push(role);
         accessStore.setAccessCodes(accessCodes);
 
         if (accessStore.loginExpired) {
@@ -87,6 +89,15 @@ export const useAuthStore = defineStore('auth', () => {
     return {
       userInfo,
     };
+  }
+  function getExRole(userInfo: any) {
+    let roles = {
+      institution: 'Institution',
+      merchant: 'Merchant',
+    }
+    if (userInfo.platform === 1)
+      return roles.institution;
+    else return roles.merchant;
   }
 
   async function logout(redirect: boolean = true) {
