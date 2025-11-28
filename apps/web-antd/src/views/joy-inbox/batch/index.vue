@@ -164,6 +164,14 @@ function onActionClick(e: OnActionClickParams<any>) {
     }
   }
 }
+function onActionClickI(e: OnActionClickParams<any>) {
+  switch (e.code) {
+    case 'delete': {
+      iInboxGridApi.grid.remove(e.row);
+      break;
+    }
+  }
+}
 
 const handleActionParams = async() => {
   // @ts-ignore
@@ -288,7 +296,7 @@ const [InboxGrid, infoGridApi] = useVbenVxeGrid({
 
 const [IInboxGrid, iInboxGridApi] = useVbenVxeGrid({
   gridOptions: {
-    columns: useColumns1(onActionClick),
+    columns: useColumns1(onActionClickI),
     minHeight: 300,
     pagerConfig: {
       enabled: false,
