@@ -8,6 +8,7 @@ import { useUserStore } from '@vben/stores';
 import { computed, ref, watch } from 'vue';
 import * as api from '#/api/core/user';
 import AccountModal from './modal.vue';
+import type { ActivationPlane, SubAccount } from './types';
 
 const userStore = useUserStore();
 const {
@@ -16,8 +17,8 @@ const {
 
 const baseData = ref<{ label: string; value: string; }[]>([]);
 const isMainAccount = ref(true);
-const sub_accountList = ref<any[]>([]);
-const activationData = ref({});
+const sub_accountList = ref<SubAccount[]>([]);
+const activationData = ref<ActivationPlane>({} as ActivationPlane);
 const sub_account_num = computed(() => sub_accountList.value.length)
 
 const [DefineTemplate, ReuseTemplate] = createReusableTemplate()
@@ -179,7 +180,7 @@ watch(() => userInfo.value,
     <AccountTable v-if="isMainAccount">
       <template #toolbar-actions>
         <div class="flex w-full justify-between">
-          <span class="ml-2 text-2lx font-semibold">子账号 {{sub_account_num}}/10</span>
+          <span class="ml-2 text-2lx font-semibold">子账号 {{sub_account_num}}/{{ activationData.max_account }}</span>
           <Button type="primary" @click=modalApi.open();>添加子账号</Button>
         </div>
       </template>
