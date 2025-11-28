@@ -13,7 +13,7 @@ import { useColumns, useBaseFormSchema, useColumns1 } from './data';
 import { useVbenVxeGrid, VxeUpload, type OnActionClickParams } from '#/adapter/vxe-table';
 import { isEmpty } from '@vben/utils';
 import * as api from '#/api/template';
-import TargetInbox from '#/api/PluginMessage/modules/inbox';
+import { TargetInbox } from '#/api/PluginMessage/modules/inbox';
 import { createReusableTemplate, useThrottleFn } from '@vueuse/core';
 import decryptAES from '#/api/decryptAES';
 import { useAccessStore } from '@vben/stores';
@@ -253,8 +253,7 @@ const handleNextStep = useThrottleFn(async() => {
     account_token: token
   });
 
-  // TODD: 脚本接入 等待测试
-  const pm = TargetInbox(mergedParams);
+  const pm = new TargetInbox(mergedParams);
   modalApi.setData({taskType: 'inbox', taskStatus: 'pending'}).open();
   pm.startTask();
 
