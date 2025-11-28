@@ -2,7 +2,7 @@
 import SelectEmailSuffix from './SelectEmailSuffix.vue';
 import { Input } from 'ant-design-vue';
 import { emailSuffixList } from '#/enums/email-suffix';
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { cn } from '@vben-core/shared/utils';
 
 defineProps({
@@ -13,7 +13,7 @@ defineProps({
 });
 const emit =  defineEmits(['update:value']);
 const email = ref('');
-const emailSuffix = ref('');
+const emailSuffix = ref('@qq.com');
 function handleChange() {
   emit('update:value', email.value + emailSuffix.value);
 }
