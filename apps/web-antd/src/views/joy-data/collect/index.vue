@@ -10,7 +10,7 @@ import * as XLSX from 'xlsx';
 import { isEmpty } from '@vben/utils';
 import ExecuteModal from '#/components/ExecuteModal/index.vue';
 import ExecuteProgress from '#/components/ExecuteProgress/index.vue';
-import TargetCollectJoy from '#/api/PluginMessage/modules/collect-joy';
+import { TargetCollectJoy } from '#/api/PluginMessage/modules/collect-joy';
 import { useColumns } from './data';
 
 const hadFile = ref(false);
@@ -131,7 +131,7 @@ const handleStart = async () => {
   // step3: 抓取数据
   let total = creatorsList!!.length;
   searchJoyNum.value = total;
-  const pm = TargetCollectJoy(creatorsList);
+  const pm = new TargetCollectJoy(creatorsList);
   console.log('开始抓取');
   pm.startTask();
   modalApi.setData({taskType: 'collectJoy', taskStatus: 'pending'}).open();
