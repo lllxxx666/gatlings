@@ -31,18 +31,12 @@ const tokenTheme = computed(() => {
   };
 });
 
-const allowDisplay = ref(true);
+
 const [ActivateModal, activateModalApi] = useModal({
   connectedComponent: ActivationPlan,
-  onOpenChange(isOpen) {
-    if (!isOpen) {
-      allowDisplay.value = true;
-    }
-  },
 })
 
 const handleAccountExpired = () => {
-  allowDisplay.value = false;
   activateModalApi.open();
 };
 onMounted(() => {
@@ -58,7 +52,7 @@ onBeforeUnmount(() => {
   <ConfigProvider :locale="antdLocale" :theme="tokenTheme">
     <App>
       <ActivateModal />
-      <RouterView v-show="allowDisplay" />
+      <RouterView />
     </App>
   </ConfigProvider>
 </template>
