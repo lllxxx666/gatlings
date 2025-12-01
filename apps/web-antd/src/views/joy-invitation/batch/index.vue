@@ -14,7 +14,6 @@ import { useVbenForm } from '#/adapter/form';
 import { reactive, ref } from 'vue';
 import { useColumns, useBaseFormSchema } from './data';
 import { useVbenVxeGrid, type OnActionClickParams } from '#/adapter/vxe-table';
-import type { Recordable } from '@vben/types';
 import * as api from '#/api/template';
 import InGoodsModal from './modules/goodsModal.vue';
 import type { Rule } from 'ant-design-vue/es/form';
@@ -195,30 +194,24 @@ function onActionClick(e: OnActionClickParams<any>) {
     }
   }
 }
-
-const handleActionParams = async() => {
-  await formRef.value.validate().then().catch(() => {
-    message.warn('请完善创建邀约栏中的必填项');
-    throw new Error();
-  });
-
-  const goods = goodTableApi.grid.getFullData();
-  if (goods.length === 0) {
-    message.warn('请先选择商品');
-    return;
+const getSendMessageConfig = async () => {
+  if (is_benchmark_shop.value) {
+    return {};
   }
 
   // @ts-ignore
   const { formApi } = opFormRef.value;
   const send_message = await formApi.getValues();
 
-  if(!send_message.need_send_num) {
+  if (!send_message.need_send_num) {
     message.warn('请先填写执行条数');
-    return
+    throw new Error();
   }
 
-
-  const product_list= goods.map((item) => {
+  return send_message;
+};
+const processProductList = (goods: any[]) => {
+  return goods.map((item) => {
     if (item.target_ads_commission) {
       return {
         product_id: item.product_id,
@@ -234,8 +227,9 @@ const handleActionParams = async() => {
       target_commission: item.target_commission *100,
     }
   });
-
-  let rawFormState = formState.value;
+}
+const handleFormData = () => {
+   let rawFormState = formState.value;
   // deadline: 对应的字段应该是end_time 但推测这个字段名是由于组件导致的，tk未来也许会更改
   // 建议后期加上字段映射，通过字段映射管理去解决我们的字段命名与tk官方不一致的问题
   const end_time = new Date(rawFormState.deadline).getTime().toString();
@@ -256,17 +250,38 @@ const handleActionParams = async() => {
     message: rawFormState.message,
     delivery_requirements: {content_option: rawFormState.content_option},
   };
+  return formData;
+}
 
-
-  let filterParams;
+const getFilterParams = async () => {
   if (is_benchmark_shop.value) {
-    filterParams ={};
+    return {};
   }
-  else {
-      // @ts-ignore
-    const { getFilterData } = filterJoyRef.value;
-    filterParams = await getFilterData();
+
+  // @ts-ignore
+  const { getFilterData } = filterJoyRef.value;
+  return await getFilterData();
+};
+const handleActionParams = async() => {
+  await formRef.value.validate().then().catch(() => {
+    message.warn('请完善创建邀约栏中的必填项');
+    throw new Error();
+  });
+
+  const goods = goodTableApi.grid.getFullData();
+  if (goods.length === 0) {
+    message.warn('请先选择商品');
+    return;
   }
+
+  const send_message = await getSendMessageConfig();
+
+  const formData = handleFormData();
+
+  const product_list = processProductList(goods);
+
+  const filterParams = await getFilterParams();
+
   return {
     invitation_group: {
       ...formData,
@@ -693,7 +708,7 @@ const disabledDate = (current: Dayjs) => {
           </template>
         </div>
       </CollapsePanel>
-      <ReusePanelTemplate :index="4" :title="'操作配置'">
+      <ReusePanelTemplate :index="4" :title="'操作配置'" v-if="!is_benchmark_shop">
         <OpForm ref="opFormRef"/>
       </ReusePanelTemplate>
 
