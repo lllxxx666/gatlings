@@ -1,4 +1,5 @@
 <script lang='ts' setup>
+import { Tooltip } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
@@ -31,10 +32,14 @@ const [Table, tableApi] = useVbenVxeGrid({
       {
         field: 'text',
         title: '消息',
+        headerAlign: 'center',
+        align: 'left',
+        slots: { default: 'text' }
       },
       {
         field: 'time',
         title: '时间',
+        width: 140,
       },
     ],
     pagerConfig: {
@@ -116,7 +121,13 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
-  <Table />
+  <Table>
+    <template #text="{ row }">
+      <Tooltip :title="row.text">
+        <span>{{ row.text }}</span>
+      </Tooltip>
+    </template>
+  </Table>
 </template>
 <style lang='less' scoped>
 
