@@ -202,11 +202,9 @@ class TargetCollectJoy extends PluginMessage {
     if (isEmpty(responseDataList)) return [];
     // @ts-ignore
     return responseDataList.map((item) => {
-      let { OneCategory, ThreeCategory, TwoCategory, ...reset } = item.detail;
       return {
         nickname: item.nickname,
-        category_list: [OneCategory, TwoCategory, ThreeCategory],
-        ...reset,
+        ...item.detail,
       };
     });
   }
