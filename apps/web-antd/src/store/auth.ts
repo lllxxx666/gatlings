@@ -4,7 +4,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { LOGIN_PATH } from '@vben/constants';
-import { preferences } from '@vben/preferences';
+import { preferences, updatePreferences } from '@vben/preferences';
 import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
 import { notification } from 'ant-design-vue';
 import { defineStore } from 'pinia';
@@ -12,6 +12,7 @@ import { defineStore } from 'pinia';
 import { getAccessCodesApi, getUserInfoApi, loginApi, logoutApi } from '#/api';
 import { $t } from '#/locales';
 import { md5EncryptPassword } from '#/utils/crypto';
+import { platformTextMap } from '#/enums';
 
 export const useAuthStore = defineStore('auth', () => {
   const accessStore = useAccessStore();
@@ -63,6 +64,9 @@ export const useAuthStore = defineStore('auth', () => {
         (accessCodes as string[]).push(role);
         // @ts-ignore
         userInfo.roles = accessCodes;
+        // @ts-ignore
+        const platformText = platformTextMap[client_platform];
+        updatePreferences({ app: { name: `${preferences.app.name}--${platformText}版` } });
 
         userStore.setUserInfo(userInfo);
         accessStore.setAccessCodes(accessCodes);
