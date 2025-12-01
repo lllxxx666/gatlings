@@ -37,8 +37,9 @@ export const overridesPreferences = defineOverridesPreferences({
     globalSearch: false,
   },
   sidebar: {
-    collapsedButton: false,
+    collapsedButton: true,
     fixedButton: false,
+    collapsedShowTitle: true,
     width: 240,
   },
   tabbar: {
