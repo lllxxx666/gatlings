@@ -172,14 +172,14 @@ function onActionClickI(e: OnActionClickParams<any>) {
 }
 const getBenchmarkShopData = () => {
   const dataSource = iInboxGridApi.grid.getFullData();
-  return dataSource.map(item => {
+  return dataSource.map(async(item) => {
     const message_type = [
       {
         content: item.contentText,
         type: 'text',
       },
       {
-        content: item.content,
+        content: item.contentImage.url,
         type: 'image',
       },
       {
@@ -201,6 +201,9 @@ const getRegularShopData = () => {
   data.forEach(item => {
     if (item.type === 'goods') {
       item.productSelectType = isInstitution.value ? 'name' : 'id';
+    }
+    if (item.type === 'image') {
+      item.content = item.content.url;
     }
   });
   return data;
@@ -290,7 +293,6 @@ const handleNextStep = useThrottleFn(async() => {
 
   const params = await handleActionParams();
   if (!params) return;
-  debugger;
 
   const token = decryptAES(accessStore.accessToken);
   const mergedParams = Object.assign({}, params, {
@@ -301,16 +303,6 @@ const handleNextStep = useThrottleFn(async() => {
   modalApi.setData({taskType: 'inbox', taskStatus: 'pending'}).open();
   pm.startTask();
 
-
-  // const sendMessage =  messageApi.send('batch_inbox', send_message);
-  // sendMessage();
-  // const cancel = messageApi.receive((eventType, data) => {
-  //   console.log(`eventType: ${eventType}; 接收到消息: ${data}`, );
-  //   modalApi.open();
-  // });
-  // const pm = new PluginMessage('targetInvitation', mergedParams, {once: true, autoCancel: false});
-  // pm.send();
-  // message.success('正在发送中...');
 
 }, 1000);
 const [InboxGrid, infoGridApi] = useVbenVxeGrid({
@@ -482,22 +474,17 @@ const [BaseForm0, _baseFormApi0] = useVbenForm({
                       <Input v-model:value="row.content" />
                     </template>
                     <template v-else-if="row.type === 'image'">
-                        <Upload
-                          name="file"
-                          accept="image/*"
-                          list-type="picture"
-                          :maxCount="1"
-                          class="upload-list-inline flex items-center gap-x-4"
-                          :before-upload="handleBeforeUpload(row)"
-                          @preview="() => {}"
-                        >
-                          <div class="flex gap-x-1">
-                            <Button class="flex items-center gap-x-2">
-                              <span class="size-4 icon-[mdi--tray-upload]"></span>
-                              上传图片
-                            </Button>
-                          </div>
-                        </Upload>
+                      <VxeUpload
+                        v-model:model-value="row.content"
+                        :auto-hidden-button= true
+                        size="mini"
+                        :singleMode="true"
+                        limit-size="2"
+                        :show-preview="false"
+                        mode="image"
+                        :moreConfig="{ maxCount: 1}"
+                         />
+
                     </template>
                     <template v-else>
                       <Input

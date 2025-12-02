@@ -152,6 +152,7 @@ export function useColumns1<T>(
     {
       field: 'minGMV',
       title: '最小GMV',
+      width: 100,
       editRender: {
         name: 'VxeInput',
         placeholder: '请输入',
@@ -173,29 +174,30 @@ export function useColumns1<T>(
       field: 'contentText',
       title: '发送消息（文字）',
       editRender: {
-        name: 'VxeInput',
+        name: 'VxeTextarea',
         placeholder: '请输入内容',
       },
     },
     {
       field: 'contentImage',
       title: '发送消息（图片）',
-      // editRender: {
-      //   name: 'VxeUpload',
-      //   placeholder: '请上传图片',
-      //   props: {
-      //     mode: 'image',
-      //     moreConfig: {
-      //       maxCount: 1,
-      //       showMoreButton: false,
-      //     },
-      //     'auto-hidden-button': true,
-      //     size: 'mini',
-      //     singleMode: true,
-      //     limitSize: 2, // 单位为MB
-      //   },
-      // },
-      slots: { default: 'contentImage' },
+      editRender: {
+        name: 'VxeUpload',
+        enabled: true,
+        placeholder: '请上传图片',
+        props: {
+          mode: 'image',
+          moreConfig: {
+            maxCount: 1,
+            showMoreButton: false,
+          },
+          'auto-hidden-button': true,
+          size: 'mini',
+          singleMode: true,
+          limitSize: 2, // 单位为MB
+          showPreview: false,
+        },
+      },
     },
     {
       align: 'center',
