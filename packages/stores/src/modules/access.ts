@@ -43,6 +43,10 @@ interface AccessState {
    * 登录 accessToken
    */
   refreshToken: AccessToken;
+  /**
+   * 登录平台 platform
+   */
+  platform: number;
 }
 
 /**
@@ -94,6 +98,9 @@ export const useAccessStore = defineStore('core-access', {
     setRefreshToken(token: AccessToken) {
       this.refreshToken = token;
     },
+    setPlatform(platform: number) {
+      this.platform = platform;
+    },
     unlockScreen() {
       this.isLockScreen = false;
       this.lockScreenPassword = undefined;
@@ -107,6 +114,7 @@ export const useAccessStore = defineStore('core-access', {
       'accessCodes',
       'isLockScreen',
       'lockScreenPassword',
+      'platform',
     ],
   },
   state: (): AccessState => ({
@@ -119,6 +127,7 @@ export const useAccessStore = defineStore('core-access', {
     lockScreenPassword: undefined,
     loginExpired: false,
     refreshToken: null,
+    platform: 0,
   }),
 });
 

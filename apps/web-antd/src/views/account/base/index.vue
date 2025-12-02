@@ -1,6 +1,6 @@
 <script lang='ts' setup>
 import { Page, useVbenModal  } from '@vben/common-ui';
-import { Button, Card, message } from 'ant-design-vue';
+import { Button, Card, message, Spin } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { createReusableTemplate } from '@vueuse/core'
 import { storeToRefs } from 'pinia';
@@ -16,6 +16,7 @@ const {
   userInfo,
 } = storeToRefs(userStore);
 
+const isLoading = ref(false);
 const baseData = ref<{ label: string; value: string; }[]>([]);
 const isMainAccount = ref(true);
 const sub_accountList = ref<SubAccount[]>([]);
@@ -44,10 +45,10 @@ const [AccountTable, tableApi] = useVbenVxeGrid({
           return cellValue === 0 ? '商家' :  '机构'
         }
       },
-      {
-        field: 'invite_code',
-        title: '激活码',
-      },
+      // {
+      //   field: 'invite_code',
+      //   title: '激活码',
+      // },
       {
         field: 'last_ip',
         title: 'last_ip',
@@ -56,11 +57,17 @@ const [AccountTable, tableApi] = useVbenVxeGrid({
         field: 'created_at',
         title: '创建时间',
         width: 200,
+        formatter({cellValue}: {cellValue: string}) {
+          return dayjs(cellValue).format('YYYY-MM-DD');
+        }
       },
       {
         field: 'expire_time',
         title: '过期时间',
         width: 200,
+        formatter({cellValue}: {cellValue: any}) {
+          return dayjs.unix(cellValue).format('YYYY-MM-DD hh:mm:ss');
+        }
       },
       {
         field: 'status',
@@ -106,6 +113,7 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: AccountModal,
   async onOpenChange(isOpen) {
     if(!isOpen) {
+      isLoading.value = true;
       const data = modalApi.getData();
       try {
         await api.bindSubAccountApi(data);
@@ -115,10 +123,13 @@ const [Modal, modalApi] = useVbenModal({
       } catch (error) {
         console.log(error);
       }
+
+      isLoading.value = false;
     }
   },
 })
 const unbindAccount = async(row: any) => {
+  isLoading.value = true;
   try {
     await api.unbindSubAccountApi(row.id);
     message.success(`账号${row.account}解绑成功成功`);
@@ -126,8 +137,8 @@ const unbindAccount = async(row: any) => {
     tableApi.query();
   } catch (error) {
     console.log(error);
-
   }
+  isLoading.value = false;
 }
 watch(() => userInfo.value,
   (val) => {
@@ -179,19 +190,21 @@ watch(() => userInfo.value,
         </div>
       </Card >
 
-    <AccountTable v-if="isMainAccount">
-      <template #toolbar-actions>
-        <div class="flex w-full justify-between">
-          <span class="ml-2 text-2lx font-semibold">子账号 {{sub_account_num}}/{{ activationData.max_account }}</span>
-          <Button type="primary" @click=modalApi.open();>添加子账号</Button>
-        </div>
-      </template>
-      <template #ops="{row}">
-        <div class="flex w-full justify-between">
-          <Button type="text" @click=unbindAccount(row) class="text-[#006be6]">解绑账号</Button>
-        </div>
-      </template>
-    </AccountTable>
+    <Spin :spinning="isLoading">
+      <AccountTable v-if="isMainAccount">
+        <template #toolbar-actions>
+          <div class="flex w-full justify-between">
+            <span class="ml-2 text-2lx font-semibold">子账号 {{sub_account_num}}/{{ activationData.max_account }}</span>
+            <Button type="primary" @click=modalApi.open();>添加子账号</Button>
+          </div>
+        </template>
+        <template #ops="{row}">
+          <div class="flex w-full justify-between">
+            <Button type="text" @click=unbindAccount(row) class="text-[#006be6]">解绑账号</Button>
+          </div>
+        </template>
+      </AccountTable>
+    </Spin>
   </Page>
 </template>
 <style lang='less' scoped>

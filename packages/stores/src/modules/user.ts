@@ -26,6 +26,10 @@ interface BasicUserInfo {
    * 账户
    */
   account: string;
+  /**
+   * 登录过的TK 商家|机构账号
+   */
+  tk_assoc: string[] | number[];
 }
 
 interface AccessState {

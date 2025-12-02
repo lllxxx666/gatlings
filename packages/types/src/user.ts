@@ -32,6 +32,10 @@ interface UserInfo extends BasicUserInfo {
    */
   expire_time: string;
   parent_id: string | number;
+  /**
+   * 登录过的TK 商家|机构账号
+   */
+  tk_assoc: string[] | number[];
 }
 
 export type { UserInfo };
