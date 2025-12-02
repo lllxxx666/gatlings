@@ -179,7 +179,7 @@ const getBenchmarkShopData = () => {
         type: 'text',
       },
       {
-        content: item.contentImage.url,
+        content: item.contentImage?.url,
         type: 'image',
       },
       {
@@ -203,7 +203,7 @@ const getRegularShopData = () => {
       item.productSelectType = isInstitution.value ? 'name' : 'id';
     }
     if (item.type === 'image') {
-      item.content = item.content.url;
+      item.content = item.content?.url;
     }
   });
   return data;
