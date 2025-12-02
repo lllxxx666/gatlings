@@ -2,18 +2,24 @@
 import { storeToRefs } from 'pinia';
 import { Button, Divider, message } from 'ant-design-vue';
 import { useModal } from '#/adapter/modal';
+import StoreAgreement from '#/components/business/StoreAgreement/index.vue';
 
 import { useShopStore } from '#/store';
 import { useVbenForm } from '#/adapter/form';
 import { AmericaArea, AsiaArea, EuropeArea, Intercontinental } from '#/enums/area';
 import { $t } from '#/locales';
 import PluginMessage from '#/api/PluginMessage';
-import { computed, onMounted, ref } from 'vue';
-import { useAccessStore } from '@vben/stores';
+import { registerTkApi } from '#/api/core/user';
+import { computed, ref } from 'vue';
+import { useAccessStore, useUserStore } from '@vben/stores';
+import { isEmpty, sleep } from '@vben/utils';
 const shopStore = useShopStore();
 const accessStore = useAccessStore();
 const { shopInfo, status} = storeToRefs(shopStore);
+
+const userStore = useUserStore();
 const loginUrl = ref('');
+const tk_accountInfo = ref();
 
 const is_Institution = computed(() => accessStore.accessCodes.includes('Institution'));
 
@@ -26,10 +32,28 @@ const pm =  new PluginMessage('getAccountInfo',{},
     }
   }
 );
+
+const afterLogin = (data: any) => {
+  tk_accountInfo.value = data;
+
+  // @ts-ignore
+  const { tk_assoc } =  userStore.userInfo;
+  if(isEmpty(tk_assoc)) {
+    agreementModalApi.open();
+  }else {
+    const { binding_seller_id } = tk_accountInfo.value;
+    // 为未来的情况预留
+    // (tk_assoc as any[])
+    //   .filter(item => item.shop_code === shop_code)
+    //   .indexOf(binding_seller_id) === -1 &&  agreementModalApi.open();
+    (tk_assoc as any[])
+      .indexOf(binding_seller_id) === -1 &&  agreementModalApi.open();
+  }
+};
+
 const [Modal, modalApi] = useModal({
   title: '切换店铺',
   fullscreenButton: false,
-
   async onConfirm() {
     const { area, type } = await formApi.submitForm();
 
@@ -59,6 +83,8 @@ const [Modal, modalApi] = useModal({
         message.success('登录成功');
         modalApi.close();
       }
+      afterLogin(data);
+
       modalApi.setState({ loading: false });
 
     }, (_error) => {
@@ -146,12 +172,33 @@ const [Form, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-1',
 });
 const handleSwitch = () => {
-  // shopStore.switchShop();
   modalApi.open();
 };
-onMounted(() => {
-  // todo: 临时方案  提测之前打开注释
-  // modalApi.open();
+
+const [AgreementModal, agreementModalApi] = useModal({
+  title: '店铺协议',
+  connectedComponent: StoreAgreement,
+  async onConfirm() {
+    agreementModalApi.lock();
+    const { binding_seller_id, shop_code, shop_info } = tk_accountInfo.value;
+    const data = {
+      binding_seller_id,
+      shop_code,
+      shop_info
+    };
+    await registerTkApi(data);
+    // todo : 手动更新userInfo
+
+    let d  = userStore.userInfo ?? {tk_assoc: []};
+    if (isEmpty(d.tk_assoc)) {
+      d.tk_assoc = [];
+    }
+    // @ts-ignore
+    d.tk_assoc.push(binding_seller_id);
+    // @ts-ignore
+    userStore.setUserInfo(d);
+    agreementModalApi.close();
+  }
 });
 </script>
 <template>
@@ -192,6 +239,7 @@ onMounted(() => {
       </a>
     </div>
   </Modal>
+  <AgreementModal />
 </template>
 <style lang='less' scoped>
 

@@ -51,3 +51,9 @@ export async function bindSubAccountApi(data: any) {
 export async function unbindSubAccountApi(id: number) {
   return requestClient.delete(`/user/sub_account/${id}`);
 }
+/**
+ * 登记 登录过的TK 商家/机构账号
+ */
+export async function registerTkApi(data: any) {
+  return requestClient.post('/user/tk_assoc', data);
+}
