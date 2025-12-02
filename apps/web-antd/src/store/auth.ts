@@ -85,6 +85,7 @@ export const useAuthStore = defineStore('auth', () => {
 
         userStore.setUserInfo(userInfo);
         accessStore.setAccessCodes(accessCodes);
+        accessStore.setPlatform(client_platform);
 
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false);
