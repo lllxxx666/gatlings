@@ -45,10 +45,10 @@ const [AccountTable, tableApi] = useVbenVxeGrid({
           return cellValue === 0 ? '商家' :  '机构'
         }
       },
-      {
-        field: 'invite_code',
-        title: '激活码',
-      },
+      // {
+      //   field: 'invite_code',
+      //   title: '激活码',
+      // },
       {
         field: 'last_ip',
         title: 'last_ip',
@@ -57,11 +57,17 @@ const [AccountTable, tableApi] = useVbenVxeGrid({
         field: 'created_at',
         title: '创建时间',
         width: 200,
+        formatter({cellValue}: {cellValue: string}) {
+          return dayjs(cellValue).format('YYYY-MM-DD');
+        }
       },
       {
         field: 'expire_time',
         title: '过期时间',
         width: 200,
+        formatter({cellValue}: {cellValue: any}) {
+          return dayjs.unix(cellValue).format('YYYY-MM-DD hh:mm:ss');
+        }
       },
       {
         field: 'status',
