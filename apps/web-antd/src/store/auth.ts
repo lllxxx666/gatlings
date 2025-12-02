@@ -75,8 +75,12 @@ export const useAuthStore = defineStore('auth', () => {
         userInfo.roles = accessCodes;
         // @ts-ignore
         const platformText = platformTextMap[client_platform];
+        const oldPlatformText = preferences.app.name.replace(
+          /--.+版/,
+          '',
+        );
         updatePreferences({
-          app: { name: `${preferences.app.name}--${platformText}版` },
+          app: { name: `${oldPlatformText}--${platformText}版` },
         });
 
         userStore.setUserInfo(userInfo);
