@@ -4,7 +4,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { LOGIN_PATH } from '@vben/constants';
-import { preferences } from '@vben/preferences';
+import { preferences, updatePreferences } from '@vben/preferences';
 import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
 import { notification } from 'ant-design-vue';
 import { defineStore } from 'pinia';
@@ -12,11 +12,21 @@ import { defineStore } from 'pinia';
 import { getAccessCodesApi, getUserInfoApi, loginApi, logoutApi } from '#/api';
 import { $t } from '#/locales';
 import { md5EncryptPassword } from '#/utils/crypto';
+import { platformTextMap } from '#/enums';
+import dayjs from 'dayjs';
 
 export const useAuthStore = defineStore('auth', () => {
   const accessStore = useAccessStore();
   const userStore = useUserStore();
   const router = useRouter();
+  /**
+   * 是否为主账户
+   */
+  const isMainAccount = ref(false);
+  /**
+   * 过期时间
+   */
+  const expireTime = ref('');
 
   const loginLoading = ref(false);
 
@@ -63,6 +73,11 @@ export const useAuthStore = defineStore('auth', () => {
         (accessCodes as string[]).push(role);
         // @ts-ignore
         userInfo.roles = accessCodes;
+        // @ts-ignore
+        const platformText = platformTextMap[client_platform];
+        updatePreferences({
+          app: { name: `${preferences.app.name}--${platformText}版` },
+        });
 
         userStore.setUserInfo(userInfo);
         accessStore.setAccessCodes(accessCodes);
@@ -97,9 +112,8 @@ export const useAuthStore = defineStore('auth', () => {
     let roles = {
       institution: 'Institution',
       merchant: 'Merchant',
-    }
-    if (userInfo.platform === 1)
-      return roles.institution;
+    };
+    if (userInfo.platform === 1) return roles.institution;
     else return roles.merchant;
   }
 
@@ -128,8 +142,9 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       userInfo = await getUserInfoApi();
       userStore.setUserInfo(userInfo);
-    }
-    catch (error: any) {
+      setIsMainAccount(userInfo.parent_id === 0);
+      setExpireTime(userInfo?.expire_time);
+    } catch (error: any) {
       // 获取用户信息失败
       // Failed to get user information
       if (error.code && error.code === 402) activateAccount();
@@ -146,14 +161,20 @@ export const useAuthStore = defineStore('auth', () => {
    * 激活账户
    */
   function activateAccount() {
-    const noticeExpired = new CustomEvent('notice-expired',{
+    const noticeExpired = new CustomEvent('notice-expired', {
       detail: {
         isExpired: true,
       },
     });
     window.dispatchEvent(noticeExpired);
-  };
+  }
 
+  function setIsMainAccount(isMain: boolean) {
+    isMainAccount.value = isMain;
+  }
+  function setExpireTime(expire_time: string | number) {
+    expireTime.value = dayjs(expire_time).format('YYYY-MM-DD');
+  }
   function $reset() {
     loginLoading.value = false;
   }
@@ -164,5 +185,7 @@ export const useAuthStore = defineStore('auth', () => {
     fetchUserInfo,
     loginLoading,
     logout,
+    isMainAccount,
+    expireTime
   };
 });

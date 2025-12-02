@@ -32,7 +32,7 @@ import {
   VxeUI,
   VxeUpload,
   // VxeSwitch,
-  // VxeTextarea,
+  VxeTextarea,
 } from 'vxe-pc-ui';
 import enUS from 'vxe-pc-ui/lib/language/en-US';
 // 导入默认的语言
@@ -93,7 +93,7 @@ export function initVxeTable() {
   VxeUI.component(VxeRadioGroup);
   VxeUI.component(VxeSelect);
   // VxeUI.component(VxeSwitch);
-  // VxeUI.component(VxeTextarea);
+  VxeUI.component(VxeTextarea);
   VxeUI.component(VxeTooltip);
   VxeUI.component(VxeUpload);
 

@@ -9,6 +9,7 @@ import { computed, ref, watch } from 'vue';
 import * as api from '#/api/core/user';
 import AccountModal from './modal.vue';
 import type { ActivationPlane, SubAccount } from './types';
+import dayjs from 'dayjs';
 
 const userStore = useUserStore();
 const {
@@ -133,10 +134,11 @@ watch(() => userInfo.value,
     if(!val) return;
     activationData.value = val.activation_plan;
     isMainAccount.value = val.parent_id === 0;
+    const expire_time = dayjs(val.expire_time).format('YYYY-MM-DD');
     if (isMainAccount.value ) {
       baseData.value = [
         {label:'主账号',value: val.account},
-        {label:'账号到期时间',value: val.expire_time},
+        {label:'账号到期时间',value: expire_time},
       ];
       sub_accountList.value = val.sub_accounts;
     }else {

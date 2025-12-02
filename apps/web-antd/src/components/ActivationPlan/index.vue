@@ -1,12 +1,23 @@
 <script lang='ts' setup>
 import { useVbenForm } from '#/adapter/form';
-import { useVbenModal } from '@vben/common-ui';
 import * as api from '#/api/core/user';
 import { message } from 'ant-design-vue';
+import { useModal } from '#/adapter/modal';
+import { useRouter } from 'vue-router';
 
-const [Modal, modalApi] = useVbenModal({
+const router = useRouter();
+
+function goToLogin() {
+  router.push('/auth/login');
+}
+
+const [Modal, modalApi] = useModal({
   title: '激活卡密',
-  fullscreenButton: false,
+  cancelText: '返回登录页',
+  showCancelButton: true,
+  onCancel() {
+    goToLogin();
+  },
   async onConfirm() {
     const data = await formApi.submitForm();
     try {

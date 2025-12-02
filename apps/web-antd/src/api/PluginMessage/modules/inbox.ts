@@ -4,7 +4,7 @@ import { isDev } from '@vben/utils';
 import SingletonFactory from './SingletonFactory';
 import dayjs from 'dayjs';
 
-const eventTypes: string[] = ['sendMessage', 'stopTargetInbox'];
+const eventTypes: string[] = ['sendMessage', 'stopSendMessage'];
 
 type ReceiveCallback = (data?: any) => void;
 

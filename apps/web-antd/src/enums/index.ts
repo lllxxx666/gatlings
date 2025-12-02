@@ -19,3 +19,8 @@ export enum UserType {
    */
   institution = '1',
 }
+
+export const platformTextMap = {
+  [UserType.merchant]: '商家',
+  [UserType.institution]: '机构',
+};

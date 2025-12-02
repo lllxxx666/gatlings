@@ -14,7 +14,11 @@ export async function sendCode(data: any) {
  */
 export async function register(data: any) {
   data.password = md5EncryptPassword(data.password);
-  return requestClient.post('/user/register', data);
+  return requestClient.post('/user/register', data, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
 }
 
 /**

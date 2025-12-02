@@ -27,6 +27,11 @@ interface UserInfo extends BasicUserInfo {
    * 激活计划
    */
   activation_plan?: any;
+  /**
+   * 过期时间
+   */
+  expire_time: string;
+  parent_id: string | number;
 }
 
 export type { UserInfo };

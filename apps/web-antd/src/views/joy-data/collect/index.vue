@@ -2,7 +2,7 @@
 import { useVbenForm } from '#/adapter/form';
 import { Page,  } from '@vben/common-ui';
 import { useModal } from '#/adapter/modal';
-import { Button, Card, message, Upload } from 'ant-design-vue';
+import { Button, Card, message, Spin, Upload } from 'ant-design-vue';
 import { aoaToSheetXlsx } from '#/components/Excel';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { ref } from 'vue';
@@ -10,7 +10,7 @@ import * as XLSX from 'xlsx';
 import { isEmpty } from '@vben/utils';
 import ExecuteModal from '#/components/ExecuteModal/index.vue';
 import ExecuteProgress from '#/components/ExecuteProgress/index.vue';
-import TargetCollectJoy from '#/api/PluginMessage/modules/collect-joy';
+import { TargetCollectJoy } from '#/api/PluginMessage/modules/collect-joy';
 import { useColumns } from './data';
 
 const hadFile = ref(false);
@@ -88,6 +88,24 @@ const [Table, tableApi] = useVbenVxeGrid({
     }
   }
 });
+const [ExportTable, exportTableApi] = useVbenVxeGrid({
+  gridOptions: {
+    columns: useColumns(),
+    exportConfig: {},
+    toolbarConfig: {
+      custom: true,
+      export: true,
+    },
+    proxyConfig: {
+      ajax: {
+        query: ( ) => {
+          let d = TargetCollectJoy.getDataList({pageSize: -1, currentPage:1,total: -1})
+          return d
+        }
+      }
+    }
+  }
+});
 
 
 const readSheet2Array = (sheet: XLSX.WorkSheet) => {
@@ -131,7 +149,7 @@ const handleStart = async () => {
   // step3: 抓取数据
   let total = creatorsList!!.length;
   searchJoyNum.value = total;
-  const pm = TargetCollectJoy(creatorsList);
+  const pm = new TargetCollectJoy(creatorsList);
   console.log('开始抓取');
   pm.startTask();
   modalApi.setData({taskType: 'collectJoy', taskStatus: 'pending'}).open();
@@ -161,6 +179,17 @@ const handleBeforeUpload = (file: File) => {
   uploadedFile.value = file;
   return false;
 }
+const exportLoading = ref(false);
+const exportAll = async() => {
+  exportLoading.value = true;
+  await exportTableApi.query();
+  const data = exportTableApi.grid.getFullData();
+  tableApi.grid.exportData({
+     type: "csv",
+     data: data,
+  });
+  exportLoading.value = false;
+};
 </script>
 <template>
 <Page
@@ -206,7 +235,14 @@ const handleBeforeUpload = (file: File) => {
     <template #toolbar-actions>
       <span>表格仅展示最新一次抓取到的数据，请及时下载保存</span>
     </template>
+
+    <template #toolbar-tools>
+      <Spin :spinning="exportLoading">
+        <Button type="primary" @click="exportAll">导出全部</Button>
+      </Spin>
+    </template>
   </Table>
+  <ExportTable v-show="false" />
   <Modal >
     <template #execute-progress>
       <ExecuteProgress

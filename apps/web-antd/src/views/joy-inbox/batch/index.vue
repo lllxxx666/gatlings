@@ -4,12 +4,11 @@ import { SvgBatchIcon  } from '@vben/icons';
 import { Button, Checkbox, message, Input, notification, Select, Space, Upload } from 'ant-design-vue';
 import { CollapsePanel } from '#/components/Collapse/index';
 import StatusCard from '#/components/StatusCard/index.vue';
-import OpForm from '#/components/business/OpForm/index.vue';
 import FilterJoy from '#/components/business/FilterJoy/index.vue';
 import ExecuteModal from '#/components/ExecuteModal/index.vue';
 import { useVbenForm } from '#/adapter/form';
 import { computed, onMounted, ref } from 'vue';
-import { useColumns, useBaseFormSchema, useColumns1 } from './data';
+import { useColumns, useBaseFormSchema, useColumns1, useOpFormSchema } from './data';
 import { useVbenVxeGrid, VxeUpload, type OnActionClickParams } from '#/adapter/vxe-table';
 import { isEmpty } from '@vben/utils';
 import * as api from '#/api/template';
@@ -20,7 +19,6 @@ import { useAccessStore } from '@vben/stores';
 
 const [DefinePanelTemplate, ReusePanelTemplate] = createReusableTemplate()
 const filterJoyRef = ref<InstanceType<typeof FilterJoy> | null>(null);
-const opFormRef = ref<InstanceType<typeof OpForm> | null>(null);
 
 const accessStore = useAccessStore();
 const isInstitution = ref(false);
@@ -172,83 +170,123 @@ function onActionClickI(e: OnActionClickParams<any>) {
     }
   }
 }
-
-const handleActionParams = async() => {
-  // @ts-ignore
-  const { formApi } = opFormRef.value;
-
+const getBenchmarkShopData = () => {
+  const dataSource = iInboxGridApi.grid.getFullData();
+  return dataSource.map(async(item) => {
+    const message_type = [
+      {
+        content: item.contentText,
+        type: 'text',
+      },
+      {
+        content: item.contentImage.url,
+        type: 'image',
+      },
+      {
+        content: item.productName,
+        type: 'goods',
+        productSelectType: 'name'
+      }
+    ];
+    return {
+      shopName: item.shopName,
+      minGMV: item.minGMV,
+      message_type
+    };
+  });
+};
+const getRegularShopData = () => {
+  const data = infoGridApi.grid.getFullData();
+  // 仅商家版的非对标店铺 是使用商品卡 即采用id搜索
+  data.forEach(item => {
+    if (item.type === 'goods') {
+      item.productSelectType = isInstitution.value ? 'name' : 'id';
+    }
+    if (item.type === 'image') {
+      item.content = item.content.url;
+    }
+  });
+  return data;
+};
+const getMessageData = async () => {
   let data;
+
   if (is_benchmark_shop.value) {
-    const dataSource = iInboxGridApi.grid.getFullData();
-    data = dataSource.map(item => {
-      const message_type = [
-        {
-          content: item.contentText,
-          type: 'text',
-        },
-        {
-          content: item.content,
-          type: 'image',
-        },
-        {
-          content: item.productName,
-          type: 'goods',
-          productSelectType: 'name'
-        }
-      ]
-      return {
-        shopName: item.shopName,
-        minGMV: item.minGMV,
-        message_type
-      }
-    });
-  }
-  else {
-    data = infoGridApi.grid.getFullData();
-    // 仅商家版的非对标店铺 是使用商品卡 即采用id搜索
-    data.forEach(item => {
-      if (item.type === 'goods') {
-        item.productSelectType = isInstitution.value ? 'name' : 'id'
-      }
-    });
+    data = await getBenchmarkShopData();
+  } else {
+    data = await getRegularShopData();
   }
 
+  // 验证数据是否存在
   if (data.length === 0) {
     message.warn('请先创建私信');
-    return;
-  }
-  const formData = await formApi.getValues();
-  if (isEmpty(formData.need_send_num)) {
-    message.warn('执行条数不能为空');
-    return;
+    return null;
   }
 
+  return data;
+};
+const getAndValidateFormData = async () => {
+  const formData = await opFormApi.getValues();
+
+  // 非对标店铺需要验证执行条数
+  if (!is_benchmark_shop.value && isEmpty(formData.need_send_num)) {
+    message.warn('执行条数不能为空');
+    return null;
+  }
+
+  // 如果启用了过滤，则需要验证过滤间隔
   if (formData.hasFilter && isEmpty(formData.filter_day)) {
     message.warn('过滤间隔不能为空');
-    return;
+    return null;
   }
 
-  let filterParams;
+  return formData;
+};
+const getFilterParams = async () => {
   if (is_benchmark_shop.value) {
-    filterParams ={};
-  }
-  else {
+    return {};
+  } else {
     // @ts-ignore
     const { getFilterData } = filterJoyRef.value;
-    filterParams = await getFilterData();
+    return await getFilterData();
   }
+};
 
-
+const buildFinalParams = (messageData: any[], formData: any, filterParams: any) => {
   const send_message = {
     need_send_num: formData.need_send_num,
     filter_day: formData.filter_day,
-    message_type: data,
+    message_type: messageData,
     is_benchmark_shop: is_benchmark_shop.value,
   };
 
   return {
     send_message,
-    search_creator: {filter_params: filterParams, pagination: {"page": 0, "size": 12}, algorithm: 1},
+    search_creator: {
+      filter_params: filterParams,
+      pagination: {"page": 0, "size": 12},
+      algorithm: 1
+    },
+  };
+};
+const handleActionParams = async() => {
+   try {
+    // 1. 获取并验证消息数据
+    const messageData = await getMessageData();
+    if (!messageData) return;
+
+    // 2. 获取并验证表单配置
+    const formData = await getAndValidateFormData();
+    if (!formData) return;
+
+    // 3. 获取筛选参数
+    const filterParams = await getFilterParams();
+
+    // 4. 构造最终参数
+    return buildFinalParams(messageData, formData, filterParams);
+  } catch (error) {
+    // 错误已在各子函数中处理
+    return null;
   }
 };
 const handleNextStep = useThrottleFn(async() => {
@@ -265,16 +303,6 @@ const handleNextStep = useThrottleFn(async() => {
   modalApi.setData({taskType: 'inbox', taskStatus: 'pending'}).open();
   pm.startTask();
 
-
-  // const sendMessage =  messageApi.send('batch_inbox', send_message);
-  // sendMessage();
-  // const cancel = messageApi.receive((eventType, data) => {
-  //   console.log(`eventType: ${eventType}; 接收到消息: ${data}`, );
-  //   modalApi.open();
-  // });
-  // const pm = new PluginMessage('targetInvitation', mergedParams, {once: true, autoCancel: false});
-  // pm.send();
-  // message.success('正在发送中...');
 
 }, 1000);
 const [InboxGrid, infoGridApi] = useVbenVxeGrid({
@@ -320,6 +348,22 @@ const [BaseForm, _baseFormApi] = useVbenForm({
   showDefaultActions: false,
 });
 const is_benchmark_shop= ref(false);
+
+const [OpForm, opFormApi] = useVbenForm({
+  // 所有表单项共用，可单独在表单内覆盖
+  commonConfig: {
+    // 所有表单项
+    componentProps: {
+      class: 'w-[200px]',
+    },
+    colon:true,
+  },
+  layout: 'horizontal',
+  schema: useOpFormSchema(is_benchmark_shop),
+  showDefaultActions: false,
+  wrapperClass: 'grid-cols-1',
+});
+
 const [BaseForm0, _baseFormApi0] = useVbenForm({
   commonConfig: {
     colon:true,
@@ -430,22 +474,17 @@ const [BaseForm0, _baseFormApi0] = useVbenForm({
                       <Input v-model:value="row.content" />
                     </template>
                     <template v-else-if="row.type === 'image'">
-                        <Upload
-                          name="file"
-                          accept="image/*"
-                          list-type="picture"
-                          :maxCount="1"
-                          class="upload-list-inline flex items-center gap-x-4"
-                          :before-upload="handleBeforeUpload(row)"
-                          @preview="() => {}"
-                        >
-                          <div class="flex gap-x-1">
-                            <Button class="flex items-center gap-x-2">
-                              <span class="size-4 icon-[mdi--tray-upload]"></span>
-                              上传图片
-                            </Button>
-                          </div>
-                        </Upload>
+                      <VxeUpload
+                        v-model:model-value="row.content"
+                        :auto-hidden-button= true
+                        size="mini"
+                        :singleMode="true"
+                        limit-size="2"
+                        :show-preview="false"
+                        mode="image"
+                        :moreConfig="{ maxCount: 1}"
+                         />
+
                     </template>
                     <template v-else>
                       <Input
@@ -523,7 +562,7 @@ const [BaseForm0, _baseFormApi0] = useVbenForm({
         </Form>
       </CollapsePanel> -->
       <ReusePanelTemplate :index="2" :title="'设置发送模式'">
-        <OpForm ref="opFormRef"/>
+        <OpForm />
       </ReusePanelTemplate>
       <template v-if="!is_benchmark_shop">
         <ReusePanelTemplate :index="3" :title="'选择发送的达人'">
