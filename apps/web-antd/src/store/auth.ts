@@ -14,6 +14,7 @@ import { $t } from '#/locales';
 import { md5EncryptPassword } from '#/utils/crypto';
 import { platformTextMap } from '#/enums';
 import dayjs from 'dayjs';
+import PluginMessage from '#/api/PluginMessage';
 
 export const useAuthStore = defineStore('auth', () => {
   const accessStore = useAccessStore();
@@ -86,6 +87,8 @@ export const useAuthStore = defineStore('auth', () => {
         userStore.setUserInfo(userInfo);
         accessStore.setAccessCodes(accessCodes);
         accessStore.setPlatform(client_platform);
+
+        sendAccessMessage();
 
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false);
@@ -179,6 +182,19 @@ export const useAuthStore = defineStore('auth', () => {
   }
   function setExpireTime(expire_time: string | number) {
     expireTime.value = dayjs(expire_time).format('YYYY-MM-DD');
+  }
+
+// 向插件后台发送消息
+  function sendAccessMessage() {
+    const params = {
+      accessCodes: accessStore.accessCodes,
+      accessToken: accessStore.accessToken,
+      platform: accessStore.platform,
+    };
+    const pm = new PluginMessage('setLocalStorage', params, {
+      once: true,
+    });
+    pm.send();
   }
   function $reset() {
     loginLoading.value = false;
