@@ -3,20 +3,17 @@ import { useVbenForm } from '#/adapter/form';
 import * as api from '#/api/core/user';
 import { message } from 'ant-design-vue';
 import { useModal } from '#/adapter/modal';
-import { useRouter } from 'vue-router';
-
-const router = useRouter();
-
-function goToLogin() {
-  router.push('/auth/login');
-}
+import { useAuthStore } from '#/store';
 
 const [Modal, modalApi] = useModal({
   title: '激活卡密',
   cancelText: '返回登录页',
   showCancelButton: true,
-  onCancel() {
-    goToLogin();
+  async onCancel() {
+    modalApi.setState({ loading: true });
+    const authStore = useAuthStore();
+    await authStore.logout();
+    modalApi.setState({ loading: false }).close();
   },
   async onConfirm() {
     const data = await formApi.submitForm();
