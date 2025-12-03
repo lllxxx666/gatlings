@@ -6,6 +6,7 @@ export function useModal(
   const [Modal, ModalProvider] = useVbenModal({
     fullscreenButton: false,
     closeOnClickModal: false,
+    closeOnPressEscape: false,
     showCancelButton: false,
     closable: false,
     centered: true,
