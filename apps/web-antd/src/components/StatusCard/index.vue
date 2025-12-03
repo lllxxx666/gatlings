@@ -76,7 +76,7 @@ const [Modal, modalApi] = useModal({
 
       const { region } = data;
       if (!is_Institution.value && region!== area) {
-        message.error('登录的账号与选中区域不一致，请先登录');
+        message.error('登录的账号与选中区域不一致，请重新选择');
         loginUrl.value = shopStore.getLoginUrl(area);
       }
       else {
@@ -232,8 +232,8 @@ const [AgreementModal, agreementModalApi] = useModal({
   <Modal >
     <Form />
     <div class="w-full flex flex-col px-6 gap-y-4" v-if="loginUrl">
-      <div class="text-xs font-medium">登录的账号与选中区域不一致，请先登录</div>
-      <a class="text-[#0062D1] cursor-pointer active:text-[#3300a1]"
+      <div class="text-xs font-medium">登录的账号与选中区域不一致，请重新选择</div>
+      <a v-if="false" class="text-[#0062D1] cursor-pointer active:text-[#3300a1]"
         :href="loginUrl" target="_blank">
         点击跳转登录
       </a>
