@@ -10,16 +10,19 @@ import { AmericaArea, AsiaArea, EuropeArea, Intercontinental } from '#/enums/are
 import { $t } from '#/locales';
 import PluginMessage from '#/api/PluginMessage';
 import { registerTkApi } from '#/api/core/user';
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useAccessStore, useUserStore } from '@vben/stores';
-import { isEmpty, sleep } from '@vben/utils';
+import { isEmpty } from '@vben/utils';
 const shopStore = useShopStore();
 const accessStore = useAccessStore();
-const { shopInfo, status} = storeToRefs(shopStore);
+const { shopInfo, status, isFirstLogin} = storeToRefs(shopStore);
 
 const userStore = useUserStore();
 const loginUrl = ref('');
 const tk_accountInfo = ref();
+const modalTitle = computed(() => {
+  return isFirstLogin.value ? '登录店铺' : '切换店铺';
+});
 
 const is_Institution = computed(() => accessStore.accessCodes.includes('Institution'));
 
@@ -52,7 +55,8 @@ const afterLogin = (data: any) => {
 };
 
 const [Modal, modalApi] = useModal({
-  title: '切换店铺',
+  // @ts-ignore
+  title: modalTitle,
   fullscreenButton: false,
   async onConfirm() {
     const { area, type } = await formApi.submitForm();
@@ -81,6 +85,10 @@ const [Modal, modalApi] = useModal({
       }
       else {
         message.success('登录成功');
+
+        if (isFirstLogin.value) {
+          shopStore.loginSuccess();
+        }
         modalApi.close();
       }
       afterLogin(data);
@@ -200,6 +208,11 @@ const [AgreementModal, agreementModalApi] = useModal({
     agreementModalApi.close();
   }
 });
+onMounted(() => {
+  if (isFirstLogin.value) {
+    modalApi.open();
+  }
+});
 </script>
 <template>
   <div class="bg-white px-6 py-4 rounded-lg shadow-sm flex items-center gap-4 text-[#00000099]">
@@ -227,7 +240,7 @@ const [AgreementModal, agreementModalApi] = useModal({
       <span class="text-[#000000CC]">{{status ? '已登录' : '未登录'}}</span>
     </div>
 
-    <Button class="ml-2" type="primary" @click="handleSwitch">切换店铺</Button>
+    <Button class="ml-2" type="primary" @click="handleSwitch">{{modalTitle}}</Button>
   </div>
   <Modal >
     <Form />
