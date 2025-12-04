@@ -10,7 +10,7 @@ export const useShopStore = defineStore(
     const isFirstLogin = ref(true);
     const loginLoading = ref(false);
     const shop_name = ref();
-    const status = ref(0); // seller_account_status
+    const status = ref(false); // seller_account_status
     const allInfo = ref();
     const shopInfo = ref(); // 店铺信息
     const shopsInfo = ref(); // 店铺信息 数组
@@ -45,6 +45,7 @@ export const useShopStore = defineStore(
       allInfo.value = info;
       const { shop_info, seller_account_status } = info;
       setShopsInfo(shop_info);
+      // todo: 以后记得来改，这个是按之前商家登录后的信息结果处理的
       setShopInfo({
         binding_seller_id: info.binding_seller_id,
         region: info.region,
@@ -54,7 +55,8 @@ export const useShopStore = defineStore(
         timezone: info.timezone,
       });
       shop_name.value = info.shop_name;
-      status.value = seller_account_status;
+      // status.value = seller_account_status;
+      status.value = true;
     };
 
     const setShopInfo = (info: any) => {
@@ -83,6 +85,7 @@ export const useShopStore = defineStore(
 
     function loginSuccess() {
       isFirstLogin.value = false;
+      status.value = true;
     }
     function $reset() {
       loginLoading.value = false;

@@ -572,7 +572,7 @@ const [BaseForm0, _baseFormApi0] = useVbenForm({
     </div>
     <template #footer>
     <div class="ops-panel">
-        <Button type="primary" @click="handleNextStep">下一步： &ensp;选择发送的达人</Button>
+        <Button type="primary" @click="handleNextStep">下一步： &ensp;提交任务</Button>
     </div>
     </template>
   </Page>
