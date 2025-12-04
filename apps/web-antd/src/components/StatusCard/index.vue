@@ -76,9 +76,11 @@ const [Modal, modalApi] = useModal({
     modalApi.setState({ loading: true });
     pm.send();
     pm.receive( (_,data) => {
-      shopStore.setAllInfo(data);
 
       const { region } = data;
+      if(is_Institution.value && type !== (data.partner_biz_role_info.company_region + '')) {
+        message.error('登录的账号与选中区域不一致，请重新选择');
+      }
       if (!is_Institution.value && region!== area) {
         message.error('登录的账号与选中区域不一致，请重新选择');
         loginUrl.value = shopStore.getLoginUrl(area);
@@ -86,6 +88,7 @@ const [Modal, modalApi] = useModal({
       else {
         message.success('登录成功');
 
+        shopStore.setAllInfo(data);
         if (isFirstLogin.value) {
           shopStore.loginSuccess();
         }
@@ -102,7 +105,11 @@ const [Modal, modalApi] = useModal({
   }
 });
 
-const areaOptions0 = Object.entries(Intercontinental).map(([key, _value]) => ({
+const areaOptions0 = Object.entries(Intercontinental).map(([key, value]) => ({
+  label: $t(`area.intercontinental.${key}`),
+  value: value,
+}));
+const _areaOptions0 = Object.entries(Intercontinental).map(([key, _value]) => ({
   label: $t(`area.intercontinental.${key}`),
   value: key,
 }));
@@ -111,7 +118,7 @@ const areaOptions1 = {
   Asia: AsiaArea,
   Europe: EuropeArea,
 } as any;
-const areaOptions = areaOptions0.map(item => ({
+const areaOptions = _areaOptions0.map(item => ({
   label: item.label,
   options: Object.entries(areaOptions1[item.value]).map(([key, value]) => ({
       label: $t(`area.${(item.value).toLocaleLowerCase()}Area.${key}`),
@@ -180,7 +187,12 @@ const [Form, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-1',
 });
 const handleSwitch = () => {
-  modalApi.open();
+  if (isFirstLogin.value) {
+    modalApi.setState({ showCancelButton: false }).open();
+  }
+  else {
+    modalApi.setState({ showCancelButton: true }).open();
+  }
 };
 
 const [AgreementModal, agreementModalApi] = useModal({
@@ -195,8 +207,7 @@ const [AgreementModal, agreementModalApi] = useModal({
       shop_info
     };
     await registerTkApi(data);
-    // todo : 手动更新userInfo
-
+    // 手动更新userInfo
     let d  = userStore.userInfo ?? {tk_assoc: []};
     if (isEmpty(d.tk_assoc)) {
       d.tk_assoc = [];
