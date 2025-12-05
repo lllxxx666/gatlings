@@ -69,6 +69,28 @@ const inboxTypeOptions = computed(() => [
 const isSaveTemplate = ref(false);
 const templateName = ref('');
 
+const validateInboxGrid = async() => {
+  let flag = true;
+  await iInboxGridApi.grid.validate(true,(params: any) => {
+    // 优先校验店铺名称
+    if (params?.shopName && params.shopName.length > 0) {
+      const list = params.shopName;
+      const rowIndex = list[0].rowIndex + 1;
+      message.warn(`第${rowIndex}行,对标店铺名称不可为空`);
+      flag = false;
+      return;
+    }
+    // 其次校验私信内容不能全部为空
+    if (params?.productName && params.productName.length > 0) {
+      const list = params.productName;
+      const rowIndex = list[0].rowIndex + 1;
+
+      message.warn(`第${rowIndex}行,产品名称、文字、图片不能同时为空`);
+      flag = false;
+    }
+  });
+  return flag;
+};
 const saveTemplate = async() => {
   if (!isSaveTemplate.value) return;
   if (!templateName.value) {
@@ -80,7 +102,11 @@ const saveTemplate = async() => {
 
   let data;
   if (is_benchmark_shop.value) {
-    data = iInboxGridApi.grid.getFullData();
+    const flag = await validateInboxGrid()
+    if (flag)
+      data = iInboxGridApi.grid.getFullData();
+    else
+      return;
   }
   else {
     data = infoGridApi.grid.getFullData();
@@ -212,7 +238,10 @@ const getMessageData = async () => {
   let data;
 
   if (is_benchmark_shop.value) {
-    data = await getBenchmarkShopData();
+    const flag = await validateInboxGrid()
+    if (flag)
+      data = await getBenchmarkShopData();
+    else return;
   } else {
     data = await getRegularShopData();
   }
@@ -325,6 +354,27 @@ const [InboxGrid, infoGridApi] = useVbenVxeGrid({
 const [IInboxGrid, iInboxGridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useColumns1(onActionClickI),
+    editRules: {
+      shopName: [
+        {
+          required: true,
+          // message: '店铺名称不能为空',
+        },
+      ],
+      productName: [
+        {
+          validator: async({row}: any) => {
+            return new Promise((resolve, reject) => {
+              if (isEmpty(row.productName) && isEmpty(row.contentText) && isEmpty(row.contentImage)){
+                reject(new Error('请填写商品名称或内容或图片'));
+              }
+              resolve(true);
+            });
+          },
+          // message: '请填写商品名称或内容或图片',
+        }
+      ]
+    },
     minHeight: 300,
     pagerConfig: {
       enabled: false,
