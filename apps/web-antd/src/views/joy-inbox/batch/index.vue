@@ -17,6 +17,7 @@ import { createReusableTemplate, useThrottleFn } from '@vueuse/core';
 import decryptAES from '#/api/decryptAES';
 import { useAccessStore } from '@vben/stores';
 import { convertBlobUrlToBase64 } from '#/utils/images';
+import { asyncMapSerial } from '#/utils/asyncHandler';
 
 const [DefinePanelTemplate, ReusePanelTemplate] = createReusableTemplate()
 const filterJoyRef = ref<InstanceType<typeof FilterJoy> | null>(null);
@@ -199,7 +200,7 @@ function onActionClickI(e: OnActionClickParams<any>) {
 }
 const getBenchmarkShopData = () => {
   const dataSource = iInboxGridApi.grid.getFullData();
-  return dataSource.map(async(item) => {
+  const handler = async(item: any) => {
     if (item.contentImage) {
       const tempBase64 = await convertBlobUrlToBase64(item.contentImage);
       item.contentImage = tempBase64;
@@ -224,7 +225,9 @@ const getBenchmarkShopData = () => {
       minGMV: item.minGMV,
       message_type
     };
-  });
+  }
+  const result = asyncMapSerial(dataSource, handler);
+  return result;
 };
 const getRegularShopData = () => {
   const data = infoGridApi.grid.getFullData();
