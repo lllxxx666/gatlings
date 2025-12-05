@@ -16,6 +16,7 @@ import { TargetInbox } from '#/api/PluginMessage/modules/inbox';
 import { createReusableTemplate, useThrottleFn } from '@vueuse/core';
 import decryptAES from '#/api/decryptAES';
 import { useAccessStore } from '@vben/stores';
+import { convertBlobUrlToBase64 } from '#/utils/images';
 
 const [DefinePanelTemplate, ReusePanelTemplate] = createReusableTemplate()
 const filterJoyRef = ref<InstanceType<typeof FilterJoy> | null>(null);
@@ -199,13 +200,17 @@ function onActionClickI(e: OnActionClickParams<any>) {
 const getBenchmarkShopData = () => {
   const dataSource = iInboxGridApi.grid.getFullData();
   return dataSource.map(async(item) => {
+    if (item.contentImage) {
+      const tempBase64 = await convertBlobUrlToBase64(item.contentImage);
+      item.contentImage = tempBase64;
+    }
     const message_type = [
       {
         content: item.contentText,
         type: 'text',
       },
       {
-        content: item.contentImage?.url,
+        content: item.contentImage,
         type: 'image',
       },
       {
@@ -224,12 +229,13 @@ const getBenchmarkShopData = () => {
 const getRegularShopData = () => {
   const data = infoGridApi.grid.getFullData();
   // 仅商家版的非对标店铺 是使用商品卡 即采用id搜索
-  data.forEach(item => {
+  data.forEach(async item => {
     if (item.type === 'goods') {
       item.productSelectType = isInstitution.value ? 'name' : 'id';
     }
     if (item.type === 'image') {
-      item.content = item.content?.url;
+      const tempBase64 = await convertBlobUrlToBase64(item.content);
+      item.content = tempBase64;
     }
   });
   return data;
@@ -526,7 +532,8 @@ const [BaseForm0, _baseFormApi0] = useVbenForm({
                     <template v-else-if="row.type === 'image'">
                       <VxeUpload
                         v-model:model-value="row.content"
-                        :auto-hidden-button= true
+                        :auto-hidden-button="true"
+                        :url-mode="true"
                         size="mini"
                         :singleMode="true"
                         limit-size="2"

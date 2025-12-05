@@ -191,6 +191,7 @@ export function useColumns1<T>(
             maxCount: 1,
             showMoreButton: false,
           },
+          'url-mode': true,
           'auto-hidden-button': true,
           size: 'mini',
           singleMode: true,
