@@ -46,14 +46,6 @@ const validateShopGrid = async() => {
       flag = false;
       return;
     }
-    // 其次校验私信内容不能全部为空
-    if (params?.minGMV && params.minGMV.length > 0) {
-      const list = params.minGMV;
-      const rowIndex = list[0].rowIndex + 1;
-
-      message.warn(`第${rowIndex}行,最小GMV不可为空`);
-      flag = false;
-    }
   });
   return flag;
 }
@@ -103,12 +95,6 @@ const [ShopTable, shopTableApi] = useVbenVxeGrid({
           message: '对标店铺名称不能为空',
         },
       ],
-      minGMV: [
-        {
-          required: true,
-          message: '最小GMV不能为空',
-        }
-      ]
     },
     keepSource: true,
     pagerConfig: {
