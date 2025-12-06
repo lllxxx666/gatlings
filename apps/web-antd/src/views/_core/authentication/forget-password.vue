@@ -65,7 +65,14 @@ const formSchema = computed((): VbenFormSchema[] => {
           strengthText: () => $t('authentication.passwordStrength'),
         };
       },
-      rules: z.string().min(1, { message: $t('authentication.passwordTip') }),
+      rules: z.string()
+        .min(8, { message: "密码长度不能少于8个字符" })
+        .refine((password) => /[a-zA-Z]/.test(password), {
+          message: "密码必须包含至少一个字母（大小写均可）",
+        })
+        .refine((password) => /\d/.test(password), {
+          message: "密码必须包含至少一个数字",
+        })
     },
     {
       component: 'VbenInputPassword',
