@@ -8,8 +8,8 @@ import { defineOverridesPreferences } from '@vben/preferences';
 export const overridesPreferences = defineOverridesPreferences({
   app: {
     name: import.meta.env.VITE_APP_TITLE,
-    layout: 'header-sidebar-nav',
-    defaultHomePath: '/joy-inbox/batch',
+    // layout: 'header-sidebar-nav',
+    defaultHomePath: '/joy-inbox/batch-common',
     enablePreferences: false,
   },
   breadcrumb: {
@@ -25,6 +25,9 @@ export const overridesPreferences = defineOverridesPreferences({
     date: '2025',
     icp: 'ICP 备案号',
     icpLink: 'ICP网站链接',
+  },
+  header: {
+    // enable: false,
   },
   footer: {
     enable: true,

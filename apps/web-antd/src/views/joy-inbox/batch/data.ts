@@ -5,11 +5,8 @@ import { $t } from '#/locales'; // 未来进行国际化
 import * as api from '#/api/template';
 import { AgeGroups, AvgCommissionGroup, Gender, SampleFulfillmentRate, UnitsSoldGroup } from '#/enums/filter';
 import { brand_options, category_list, gmv_options, languages_options, vertical_pro_category } from '#/mockData';
-import type { Ref } from 'vue';
 
-export function useOpFormSchema(
-  is_benchmark_shop: Ref<boolean, boolean>,
-): VbenFormSchema[] {
+export function useOpFormSchema(is_benchmark_shop: boolean): VbenFormSchema[] {
   return [
     {
       component: 'RadioGroup',

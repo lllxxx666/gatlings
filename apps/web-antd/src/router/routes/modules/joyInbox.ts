@@ -12,13 +12,32 @@ const routes: RouteRecordRaw[] = [
     name: 'JoyInbox',
     path: '/joy-inbox',
     children: [
+      // {
+      //   name: 'InboxBatch',
+      //   path: '/joy-inbox/batch',
+      //   component: () => import('#/views/joy-inbox/batch/index.vue'),
+      //   meta: {
+      //     icon: 'lucide:area-chart',
+      //     title: '批量私信',
+      //   },
+      // },
       {
-        name: 'InboxBatch',
-        path: '/joy-inbox/batch',
-        component: () => import('#/views/joy-inbox/batch/index.vue'),
+        name: 'InboxCommonBatch',
+        path: '/joy-inbox/batch-common',
+        component: () => import('#/views/joy-inbox/batch/common/index.vue'),
         meta: {
           icon: 'lucide:area-chart',
-          title: '批量私信',
+          title: '常规私信',
+        },
+      },
+      {
+        name: 'InboxBenchmarkBatch',
+        path: '/joy-inbox/batch-benchmarking',
+        component: () =>
+          import('#/views/joy-inbox/batch/benchmarking/index.vue'),
+        meta: {
+          icon: 'lucide:area-chart',
+          title: '对标私信',
         },
       },
       // {

@@ -1,3 +1,4 @@
-import CollapsePanel from './CollapsePanel.vue'
+import CollapsePanel from './modules/CollapsePanel.vue';
+import SCollapsePanel from './modules/SCaollapsePanel.vue';
 
-export { CollapsePanel };
+export { CollapsePanel, SCollapsePanel };
