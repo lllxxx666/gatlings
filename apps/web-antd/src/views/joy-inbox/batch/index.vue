@@ -16,8 +16,8 @@ import { TargetInbox } from '#/api/PluginMessage/modules/inbox';
 import { createReusableTemplate, useThrottleFn } from '@vueuse/core';
 import decryptAES from '#/api/decryptAES';
 import { useAccessStore } from '@vben/stores';
-import { convertBlobUrlToBase64 } from '#/utils/images';
 import { asyncMapSerial } from '#/utils/asyncHandler';
+import handleImageUpload from '#/utils/images/blob';
 
 const [DefinePanelTemplate, ReusePanelTemplate] = createReusableTemplate()
 const filterJoyRef = ref<InstanceType<typeof FilterJoy> | null>(null);
@@ -202,7 +202,7 @@ const getBenchmarkShopData = () => {
   const dataSource = iInboxGridApi.grid.getFullData();
   const handler = async(item: any) => {
     if (item.contentImage) {
-      const tempBase64 = await convertBlobUrlToBase64(item.contentImage);
+      const tempBase64 = await handleImageUpload(item.contentImage);
       item.contentImage = tempBase64;
     }
     const message_type = [
@@ -237,7 +237,7 @@ const getRegularShopData = () => {
       item.productSelectType = isInstitution.value ? 'name' : 'id';
     }
     if (item.type === 'image') {
-      const tempBase64 = await convertBlobUrlToBase64(item.content);
+      const tempBase64 = await handleImageUpload(item.content.url);
       item.content = tempBase64;
     }
   });
