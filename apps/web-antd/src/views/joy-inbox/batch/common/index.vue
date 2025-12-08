@@ -16,6 +16,8 @@ import { TargetInbox } from '#/api/PluginMessage/modules/inbox';
 import { useDebounceFn } from '@vueuse/core';
 import decryptAES from '#/api/decryptAES';
 import { useAccessStore } from '@vben/stores';
+import { convertBlobUrlToBase64 } from '#/utils/images';
+import { asyncMapSerial } from '#/utils/asyncHandler';
 
 const filterJoyRef = ref<InstanceType<typeof FilterJoy> | null>(null);
 
@@ -118,18 +120,21 @@ function onActionClick(e: OnActionClickParams<any>) {
     }
   }
 }
-const getRegularShopData = () => {
+const getRegularShopData = async() => {
   const data = infoGridApi.grid.getFullData();
   // 仅商家版的非对标店铺 是使用商品卡 即采用id搜索
-  data.forEach(item => {
+  const handler = async (item: any) => {
     if (item.type === 'goods') {
       item.productSelectType = isInstitution.value ? 'name' : 'id';
     }
     if (item.type === 'image') {
-      item.content = item.content?.url;
+      const tempBase64 = await convertBlobUrlToBase64(item.content);
+      item.content = tempBase64;
     }
-  });
-  return data;
+    return item;
+  };
+  const result  =asyncMapSerial(data, handler);
+  return result;
 };
 const getMessageData = async () => {
   const data = await getRegularShopData();

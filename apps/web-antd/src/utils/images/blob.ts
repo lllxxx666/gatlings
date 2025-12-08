@@ -5,7 +5,7 @@
  */
 const readBlobFromBlobUrl = async (blobUrl: string): Promise<Blob> => {
   const response = await fetch(blobUrl);
-  debugger;
+
   if (!response.ok) {
     throw new Error('读取 Blob URL 失败');
   }
