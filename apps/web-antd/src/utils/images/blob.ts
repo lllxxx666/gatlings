@@ -64,8 +64,6 @@ const handleImageUpload = async (blobUrl: string) => {
     // 2. 转换为图片专属 Base64 编码
     const imageBase64 = await convertImageBlobToBase64(imageBlob);
 
-    console.log('图片 Base64 编码：', imageBase64);
-    // 示例输出：data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...
     return imageBase64;
   } catch (err) {
     console.error('图片处理失败：', err);
