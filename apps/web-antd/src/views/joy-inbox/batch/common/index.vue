@@ -16,8 +16,8 @@ import { TargetInbox } from '#/api/PluginMessage/modules/inbox';
 import { useDebounceFn } from '@vueuse/core';
 import decryptAES from '#/api/decryptAES';
 import { useAccessStore } from '@vben/stores';
-import { convertBlobUrlToBase64 } from '#/utils/images';
 import { asyncMapSerial } from '#/utils/asyncHandler';
+import handleImageUpload from '#/utils/images/blob';
 
 const filterJoyRef = ref<InstanceType<typeof FilterJoy> | null>(null);
 
@@ -128,7 +128,7 @@ const getRegularShopData = async() => {
       item.productSelectType = isInstitution.value ? 'name' : 'id';
     }
     if (item.type === 'image') {
-      const tempBase64 = await convertBlobUrlToBase64(item.content);
+      const tempBase64 = await handleImageUpload(item.content.url);
       item.content = tempBase64;
     }
     return item;
