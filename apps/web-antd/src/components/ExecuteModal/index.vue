@@ -7,6 +7,7 @@ import EchoExecution from '#/components/EchoExecution/index.vue';
 import TargetInvitation from '#/api/PluginMessage/modules/invitation';
 import TargetInbox from '#/api/PluginMessage/modules/inbox';
 import { sleep } from '@vben/utils';
+import { TargetCollectJoy } from '#/api/PluginMessage/modules/collect-joy';
 
 const taskStatus = ref('pending');
 const isLoading = ref<boolean>(false);
@@ -59,6 +60,12 @@ const stopTask = useDebounceFn(() => {
         taskStatus.value = 'success';
       })
       break;
+    case 'collectJoy':
+      TargetCollectJoy.stopTask(() => {
+        message.info('任务正在停止');
+        taskStatus.value = 'success';
+      })
+      break;
     default:
       break;
   }
@@ -66,8 +73,7 @@ const stopTask = useDebounceFn(() => {
 
 const handleTaskEnd = (data: any) => {
   message.success('任务执行结束');
-  debugger;
-  if( _taskType.value === 'collectJoy') {    
+  if( _taskType.value === 'collectJoy') {
     const { creator_detail } = data;
     modalApi.setData({
       creator_detail
@@ -106,10 +112,10 @@ watch(() => taskStatus.value, (val) => {
           <slot name="execute-progress"></slot>
         </template>
         <template v-else>
-          <EchoExecution 
-            :taskType="_taskType"  
+          <EchoExecution
+            :taskType="_taskType"
             @end-update-record="handleTaskEnd"
-            @on-error="handleUpdataError" 
+            @on-error="handleUpdataError"
           />
         </template>
       </div>
