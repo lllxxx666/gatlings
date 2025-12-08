@@ -155,7 +155,7 @@ watch(() => userInfo.value,
     }else {
       baseData.value = [
         {label:'当前账号',value: val.account},
-        {label:'账号到期时间',value: val.expire_time},
+        {label:'账号到期时间',value: expire_time},
       ]
       sub_accountList.value = [];
     }
