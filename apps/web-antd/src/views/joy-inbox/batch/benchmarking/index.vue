@@ -9,12 +9,14 @@ import { useVbenForm } from '#/adapter/form';
 import { onMounted, ref } from 'vue';
 import { useBaseFormSchema, useColumns1, useOpFormSchema } from '../data';
 import { useVbenVxeGrid, type OnActionClickParams } from '#/adapter/vxe-table';
-import { isEmpty } from '@vben/utils';
+import { isEmpty, isString } from '@vben/utils';
 import * as api from '#/api/template';
 import { TargetInbox } from '#/api/PluginMessage/modules/inbox';
 import { useDebounceFn } from '@vueuse/core';
 import decryptAES from '#/api/decryptAES';
 import { useAccessStore } from '@vben/stores';
+import handleImageUpload from '#/utils/images/blob';
+import { asyncMapSerial } from '#/utils/asyncHandler';
 
 const accessStore = useAccessStore();
 const isInstitution = ref(false);
@@ -157,14 +159,25 @@ const getBenchmarkShopData = async () => {
   const flag = await validateInboxGrid()
   if (!flag)  return;
   const dataSource = inboxGridApi.grid.getFullData();
-  return dataSource.map(async(item) => {
+  const handlerImage = async(data: any) => {
+    // 如果已经是base64图片 则不需要处理
+    if (isString(data) && data.startsWith('data:image')) {
+      return data;
+    }
+    const tempBase64 = await handleImageUpload(data,);
+    return tempBase64;
+  };
+  const handler = async(item: any) => {
+
+    const tempBase64 = await handlerImage(item.contentImage);
+
     const message_type = [
       {
         content: item.contentText,
         type: 'text',
       },
       {
-        content: item.contentImage?.url,
+        content: null,
         type: 'image',
       },
       {
@@ -173,12 +186,19 @@ const getBenchmarkShopData = async () => {
         productSelectType: 'name'
       }
     ];
+
+    if (tempBase64) {
+      message_type[1]!!.content = tempBase64;
+    }
     return {
       shopName: item.shopName,
       minGMV: item.minGMV,
       message_type
     };
-  });
+  }
+  const result = await asyncMapSerial(dataSource, handler);
+  debugger;
+  return result;
 };
 const getMessageData = async () => {
   const data = await getBenchmarkShopData();

@@ -10,7 +10,7 @@ import { useVbenForm } from '#/adapter/form';
 import { computed, onMounted, ref } from 'vue';
 import { useColumns, useBaseFormSchema, useOpFormSchema } from '../data';
 import { useVbenVxeGrid, VxeUpload, type OnActionClickParams } from '#/adapter/vxe-table';
-import { isEmpty } from '@vben/utils';
+import { isEmpty, isString } from '@vben/utils';
 import * as api from '#/api/template';
 import { TargetInbox } from '#/api/PluginMessage/modules/inbox';
 import { useDebounceFn } from '@vueuse/core';
@@ -132,12 +132,16 @@ const getRegularShopData = async() => {
       item.productSelectType = isInstitution.value ? 'name' : 'id';
     }
     if (item.type === 'image') {
-      const tempBase64 = await handleImageUpload(item.content.url);
+      // 如果已经是base64图片 则不需要处理
+      if (isString(item.content) && item.content.startsWith('data:image')) {
+        return item;
+      }
+      const tempBase64 = await handleImageUpload(item.content);
       item.content = tempBase64;
     }
     return item;
   };
-  const result  =asyncMapSerial(data, handler);
+  const result = await asyncMapSerial(data, handler);
   return result;
 };
 const getMessageData = async () => {
@@ -325,6 +329,7 @@ const [OpForm, opFormApi] = useVbenForm({
                     <VxeUpload
                       v-model:model-value="row.content"
                       :auto-hidden-button= true
+                      :url-mode="true"
                       size="mini"
                       :singleMode="true"
                       limit-size="2"
