@@ -103,10 +103,11 @@ watch(() => taskStatus.value, (val) => {
         <span>执行失败</span>
       </template>
       <template v-else>
+      <Spin :spinning="isLoading">
         <span>执行中...</span>
+      </Spin>
       </template>
     </template>
-    <Spin :spinning="isLoading">
       <div class="px-6 py-2">
         <template v-if="_taskType === 'collectJoy'">
           <slot name="execute-progress"></slot>
@@ -119,11 +120,10 @@ watch(() => taskStatus.value, (val) => {
           />
         </template>
       </div>
-    </Spin>
     <template #footer>
       <div class="flex justify-end gap-x-2">
-        <Button  @click="modalApi.close" :disabled="!_isEnd">关闭</Button>
-        <Button type="primary" @click="stopTask">手动停止</Button>
+        <Button  @click="modalApi.close" :disabled="!_isEnd" v-if="_isEnd">关闭</Button>
+        <Button type="primary" @click="stopTask" v-if="!_isEnd">手动停止</Button>
       </div>
     </template>
   </Modal>

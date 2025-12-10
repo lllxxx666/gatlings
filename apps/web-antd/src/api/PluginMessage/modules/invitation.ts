@@ -137,16 +137,16 @@ class TargetInvitation extends PluginMessage {
     const _eventType = eventTypes[1] as string;
     const stopPm = new PluginMessage(_eventType);
     stopPm.send();
+    window.dispatchEvent(
+      TargetInvitation.endUpdataRecord({
+        text: '已手动停止邀约',
+        time: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+      }),
+    );
 
     const cancel = stopPm.receive(
       (eventType, _response) => {
         if (eventType !== `${_eventType}Response`) return;
-        window.dispatchEvent(
-          TargetInvitation.endUpdataRecord({
-            content: '已手动停止邀约',
-            time: dayjs(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
-          }),
-        );
         // 处理消息
         callback(_response);
         cancel();

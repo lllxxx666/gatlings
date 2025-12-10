@@ -5,24 +5,14 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 
 const emit = defineEmits(['endUpdateRecord', 'updateRecord', 'onError']);
 
-interface ExecRecord {
-  text: string;
-  time: string;
-}
 const props = withDefaults(defineProps<{
   taskType?: string;
 }>(), {
   taskType: 'invitation'
 });
 
-const records = ref<ExecRecord[]>([]);
-
-const getRecord = () => {
- return records.value;
-}
 const [Table, tableApi] = useVbenVxeGrid({
   gridOptions: {
-    data: records.value,
     columns: [
       {
         type: 'seq',
@@ -44,11 +34,6 @@ const [Table, tableApi] = useVbenVxeGrid({
     ],
     pagerConfig: {
       enabled: false,
-    },
-    proxyConfig: {
-      ajax: {
-        query: getRecord
-      },
     },
   },
 });
@@ -86,7 +71,7 @@ const handleUpdateInvitationRecord = (event: CustomEvent) => {
   }
   if (isEnd) {
     // 添加最后一条消息
-    records.value.unshift(content);
+    tableApi.grid.insertAt(content);
     // 处理结束事件
     emit('endUpdateRecord', { status: 'success' });
     // 移除事件监听器
@@ -94,8 +79,7 @@ const handleUpdateInvitationRecord = (event: CustomEvent) => {
     console.log('邀请记录更新已完成');
   } else {
     // 处理内容更新
-    records.value.unshift(content);
-    tableApi.reload();
+    tableApi.grid.insertAt(content);
     console.log('收到邀请记录更新:', content);
     // if() 如果走向失败/成功，则返回成功/失败状态
     if(!content.work_status) {
@@ -116,7 +100,6 @@ onMounted(() => {
 
 // 在组件卸载前移除事件监听器
 onBeforeUnmount(() => {
-  records.value = [];
   removeListener();
 });
 </script>
