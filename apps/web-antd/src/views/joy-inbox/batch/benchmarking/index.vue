@@ -149,7 +149,9 @@ function onActionClickI(e: OnActionClickParams<any>) {
     }
   }
 }
-const getBenchmarkShopData = () => {
+const getBenchmarkShopData = async () => {
+  const flag = await validateInboxGrid()
+  if (!flag)  return;
   const dataSource = inboxGridApi.grid.getFullData();
   return dataSource.map(async(item) => {
     const message_type = [
@@ -176,6 +178,7 @@ const getBenchmarkShopData = () => {
 };
 const getMessageData = async () => {
   const data = await getBenchmarkShopData();
+  if (!data) return;
 
   // 验证数据是否存在
   if (data.length === 0) {
