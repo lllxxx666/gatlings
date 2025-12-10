@@ -18,6 +18,8 @@ import { useAccessStore } from '@vben/stores';
 
 const accessStore = useAccessStore();
 const isInstitution = ref(false);
+const isSaving = ref(false);
+
 onMounted(() => {
   const codes = accessStore.accessCodes;
 
@@ -74,6 +76,7 @@ const validateInboxGrid = async() => {
   return flag;
 };
 const saveTemplate = async() => {
+  isSaving.value = true;
   if (!isSaveTemplate.value) return;
   if (!templateName.value) {
     notification.warn({
@@ -104,6 +107,7 @@ const saveTemplate = async() => {
     message.error('保存失败');
   }
 
+  isSaving.value = false;
 };
 const addIInfo = () => {
   const data =  inboxGridApi.grid.getFullData();
@@ -355,7 +359,7 @@ const [OpForm, opFormApi] = useVbenForm({
                   快速存为私信模板
                 </span>
                 <Input class="w-[180px]" v-model:value="templateName" placeholder="请输入模板名称" />
-                <Button type="primary" @click="saveTemplate">保存</Button>
+                <Button type="primary" @click="saveTemplate" :loading="isSaving">保存</Button>
               </div>
             </template>
           </InboxGrid>

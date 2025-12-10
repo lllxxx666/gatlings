@@ -1,7 +1,7 @@
 <script lang='ts' setup>
 import { Page, useVbenModal  } from '@vben/common-ui';
 import { SvgBatchIcon  } from '@vben/icons';
-import { Button, Checkbox, message, Input, notification, Select } from 'ant-design-vue';
+import { Button, Checkbox, message, Input, notification, Select, Spin } from 'ant-design-vue';
 import { SCollapsePanel } from '#/components/Collapse/index';
 import StatusCard from '#/components/StatusCard/index.vue';
 import FilterJoy from '#/components/business/FilterJoy/index.vue';
@@ -23,6 +23,8 @@ const filterJoyRef = ref<InstanceType<typeof FilterJoy> | null>(null);
 
 const accessStore = useAccessStore();
 const isInstitution = ref(false);
+const isSaving = ref(false);
+
 onMounted(() => {
   const codes = accessStore.accessCodes;
 
@@ -71,6 +73,7 @@ const isSaveTemplate = ref(false);
 const templateName = ref('');
 
 const saveTemplate = async() => {
+  isSaving.value = true;
   if (!isSaveTemplate.value) return;
   if (!templateName.value) {
     notification.warn({
@@ -97,6 +100,7 @@ const saveTemplate = async() => {
     message.error('保存失败');
   }
 
+  isSaving.value = false;
 };
 const addInfo = () => {
   const data =  infoGridApi.grid.getFullData();
@@ -343,7 +347,7 @@ const [OpForm, opFormApi] = useVbenForm({
                       快速存为私信模板
                     </span>
                     <Input class="w-[180px]" v-model:value="templateName" placeholder="请输入模板名称" />
-                    <Button type="primary" @click="saveTemplate">保存</Button>
+                    <Button type="primary" @click="saveTemplate" :loading="isSaving">保存</Button>
                   </div>
                 </template>
               </InboxGrid>
